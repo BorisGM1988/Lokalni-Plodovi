@@ -580,6 +580,9 @@
           <option value="bez-slike">⚠️ Bez profilne slike</option>
           <option value="bez-proizvoda">⚠️ Bez ijednog proizvoda</option>
           <option value="bez-oba">🚫 Bez slike i bez proizvoda</option>
+          <option value="bez-odgovora">❔ Nije odgovorio o društvenim mrežama</option>
+          <option value="sa-mrezom">📣 Ima Instagram ili Facebook</option>
+          <option value="saglasnost">✅ Dao saglasnost za objavu</option>
         </select>
         <span class="count-badge" id="cnt-prodavaci">0 prodavača</span>
       </div>
@@ -1370,6 +1373,9 @@ function applyFilter(tip) {
     if (kompletnost === 'bez-slike') s.filtered = s.filtered.filter(k => !k.slika);
     else if (kompletnost === 'bez-proizvoda') s.filtered = s.filtered.filter(k => !k.brojProizvoda);
     else if (kompletnost === 'bez-oba') s.filtered = s.filtered.filter(k => !k.slika && !k.brojProizvoda);
+    else if (kompletnost === 'bez-odgovora') s.filtered = s.filtered.filter(k => !k.instagram && !k.facebook && !k.mreze_odgovor);
+    else if (kompletnost === 'sa-mrezom') s.filtered = s.filtered.filter(k => k.instagram || k.facebook);
+    else if (kompletnost === 'saglasnost') s.filtered = s.filtered.filter(k => k.saglasnost_objave);
   }
   if (s.sort) applySort(tip, false);
   renderTable(tip);
@@ -1435,6 +1441,7 @@ function renderProdavaciTable(lista, tip) {
       ${sortHeader(tip,'lokacija','Lokacija')}
       <th>Niše</th>
       <th>Username</th>
+      <th>Mreže</th>
       <th style="text-align:center">Slika</th>
       ${sortHeader(tip,'brojProizvoda','Proizvodi')}
       <th>Pozivi</th>
@@ -1460,6 +1467,7 @@ function renderProdavaciTable(lista, tip) {
                <button class="btn btn-primary btn-sm" onclick="postaviUsername(${k.id})">Postavi</button>`
           }
         </td>
+        <td style="min-width:120px;font-size:.8rem">${mrezeCelija(k)}</td>
         <td style="text-align:center">${k.slika ? '<span style="color:#16a34a" title="Ima profilnu sliku">✅</span>' : '<span style="color:#d32f2f" title="Nema profilnu sliku">❌</span>'}</td>
         <td style="text-align:center; font-weight:700; color:${k.brojProizvoda ? '#2e7d32' : '#d32f2f'}">${k.brojProizvoda ?? 0}</td>
         <td style="text-align:center;font-weight:700;color:#0ea5e9">${k.pozivi || 0}</td>
@@ -1757,6 +1765,9 @@ function detaljiKorisnika(id) {
     <div class="detail-row"><span class="lbl">Tip</span><span class="val"><span class="badge ${k.tip==='kupac'?'tip-kupac':'tip-prodavac'}">${k.tip||'prodavac'}</span></span></div>
     ${nise.length?`<div class="detail-row"><span class="lbl">Niše</span><span class="val"><div class="nise-wrap">${nise.map(n=>`<span class="badge badge-green">${n}</span>`).join('')}</div></span></div>`:''}
     <div class="detail-row"><span class="lbl">Username</span><span class="val">${k.username?'@'+k.username:'-'}</span></div>
+    <div class="detail-row"><span class="lbl">Instagram</span><span class="val">${mrezaLink(k.instagram)}</span></div>
+    <div class="detail-row"><span class="lbl">Facebook</span><span class="val">${mrezaLink(k.facebook)}</span></div>
+    <div class="detail-row"><span class="lbl">Saglasnost za objavu</span><span class="val">${k.saglasnost_objave?'✅ Da':(k.mreze_odgovor?'Ne':'Nije odgovorio')}</span></div>
     <div class="detail-row"><span class="lbl">Registrovan</span><span class="val">${fmt(k.created_at)}</span></div>
     <div class="modal-actions">
       <button class="btn btn-danger" onclick="potvrdiBrisanjeKorisnika(${k.id},'${esc(k.ime)}');zatvoriModal('modal-korisnik')"><i class="fas fa-trash"></i> Obriši korisnika</button>
@@ -1998,6 +2009,21 @@ async function posaljiGrupniEmail() {
 // ── STATISTIKA POSETA + ČESTITKE ──
 const statState = { dana: 7, data: null, chart: null };
 
+// Link na društvenu mrežu: prikazuje se samo ako je pravi Instagram/Facebook https link
+function mrezaLink(url) {
+  if (typeof url !== 'string' || !/^https:\/\/www\.(instagram|facebook)\.com\//.test(url)) return '-';
+  const naziv = url.replace('https://www.', '').replace(/\/$/, '');
+  return `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color:var(--green-700)">${escH(naziv)}</a>`;
+}
+function mrezeCelija(k) {
+  const delovi = [];
+  if (k.instagram && mrezaLink(k.instagram) !== '-') delovi.push(`<a href="${k.instagram}" target="_blank" rel="noopener noreferrer" title="${escH(k.instagram)}">📸 Instagram</a>`);
+  if (k.facebook && mrezaLink(k.facebook) !== '-') delovi.push(`<a href="${k.facebook}" target="_blank" rel="noopener noreferrer" title="${escH(k.facebook)}">📘 Facebook</a>`);
+  let html = delovi.join('<br>');
+  if (!html) html = k.mreze_odgovor ? '<span style="color:#888">Nema</span>' : '<span style="color:#b45309">Nije odgovorio</span>';
+  if (k.saglasnost_objave) html += '<br><span class="badge badge-green" title="Dao saglasnost za objavu">✅ saglasnost</span>';
+  return html;
+}
 function escH(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
 // Pravilan oblik reči "poseta" (1 posetu, 2-4 posete, 5+ poseta)
@@ -2528,7 +2554,7 @@ async function posaljiPoruke() {
 // ── CSV EXPORT ──
 function exportCSV(tip) {
   const datasets = {
-    prodavaci: { data: state.prodavaci.filtered, cols: ['id','ime','email','telefon','lokacija','tip','username','imaSliku','brojProizvoda','created_at'] },
+    prodavaci: { data: state.prodavaci.filtered, cols: ['id','ime','email','telefon','lokacija','tip','username','instagram','facebook','saglasnost_objave','imaSliku','brojProizvoda','created_at'] },
     kupci:     { data: state.kupci.filtered,     cols: ['id','ime','email','telefon','lokacija','tip','created_at'] },
     proizvodi: { data: state.proizvodi.filtered, cols: ['id','naziv','glavnaNisa','podnisa','cena','kolicina','prodavacIme','created_at'] },
     objave:    { data: state.objave.filtered,    cols: ['id','tekst','korisnikIme','korisnikEmail','created_at'] },
