@@ -1670,6 +1670,7 @@
         ucitajBrojNeprocitanih();
         // Prvo onboarding (profilna slika pa prvi proizvod); stari vodič samo ako onboarding nije potreban
         pokreniOnboarding(data).then(potreban => { if (!potreban) pokrniTourAkoTreba(); });
+        if (typeof proveriMrezePopup === 'function') proveriMrezePopup(data);
       }
 
       ucitajObjave();
@@ -3671,6 +3672,173 @@ function podeliBlogFacebook(blogId, slug) {
 </script>
 
 <script src="cloudinary-optimize.js"></script>
+
+<!-- ===== PROZOR: DRUŠTVENE MREŽE (nalepiti u moj-profil.html, odmah ISPOD <script src="cloudinary-optimize.js"></script>) ===== -->
+<div id="mreze-modal" style="display:none; position:fixed; inset:0; background:rgba(8,24,11,0.7); z-index:3000; justify-content:center; align-items:center; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); padding:16px;">
+  <div role="dialog" aria-modal="true" aria-labelledby="mreze-naslov" style="background:#fff; width:100%; max-width:460px; border-radius:24px; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,0.35); max-height:92vh; overflow-y:auto;">
+    <div style="background:linear-gradient(135deg,#14421a,#2e7d32); padding:1.4rem 1.8rem; color:#fff;">
+      <h2 id="mreze-naslov" style="margin:0; font-size:1.35rem;">📣 Dodajte društvene mreže</h2>
+      <p style="margin:0.4rem 0 0; opacity:0.9; font-size:0.92rem; line-height:1.5;">Da vas predstavimo kupcima i na našim mrežama, upišite svoj Instagram ili Facebook.</p>
+    </div>
+    <div style="padding:1.4rem 1.8rem 1.6rem;">
+      <label for="mreze-instagram" style="display:block; font-weight:600; margin-bottom:6px; color:#333;">Instagram</label>
+      <input type="text" id="mreze-instagram" placeholder="@vasprofil ili link" maxlength="200" autocomplete="off" style="width:100%; padding:12px 14px; margin-bottom:14px; border:1.5px solid #ddd; border-radius:12px; font-size:1rem; font-family:inherit; box-sizing:border-box;">
+
+      <label for="mreze-facebook" style="display:block; font-weight:600; margin-bottom:6px; color:#333;">Facebook stranica</label>
+      <input type="text" id="mreze-facebook" placeholder="link vaše Facebook stranice" maxlength="200" autocomplete="off" style="width:100%; padding:12px 14px; margin-bottom:14px; border:1.5px solid #ddd; border-radius:12px; font-size:1rem; font-family:inherit; box-sizing:border-box;">
+
+      <label style="display:flex; gap:10px; align-items:center; padding:12px 14px; background:#f5f5f5; border-radius:12px; cursor:pointer; font-weight:600; margin-bottom:14px;">
+        <input type="checkbox" id="mreze-nemam" style="width:20px; height:20px; accent-color:#2e7d32; flex-shrink:0;">
+        Nemam društvenu mrežu
+      </label>
+
+      <label style="display:flex; gap:10px; align-items:flex-start; font-size:0.88rem; color:#444; line-height:1.5; cursor:pointer;">
+        <input type="checkbox" id="mreze-saglasnost" style="width:20px; height:20px; margin-top:2px; accent-color:#2e7d32; flex-shrink:0;">
+        <span>Slažem se da LokalniPlodovi.rs može da objavi moje ime, fotografije i proizvode sa ovog profila na svojim društvenim mrežama i da me označi, ako sam upisao nalog. (nije obavezno)</span>
+      </label>
+
+      <p id="mreze-status" role="status" aria-live="polite" style="min-height:20px; margin:10px 0 0; font-size:0.88rem; color:#b91c1c;"></p>
+      <button type="button" id="mreze-sacuvaj" onclick="sacuvajMreze()" style="width:100%; margin-top:8px; padding:14px; border-radius:50px; background:linear-gradient(135deg,#2e7d32,#1f6b2c); color:#fff; border:none; font-weight:700; font-size:1rem; cursor:pointer; font-family:inherit;">Sačuvaj</button>
+      <button type="button" onclick="odlozMreze()" style="width:100%; margin-top:8px; padding:12px; border-radius:50px; background:#f1efe6; color:#555; border:none; font-weight:600; cursor:pointer; font-family:inherit;">Podseti me kasnije</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var ODLAGANJE_MS = 3 * 24 * 60 * 60 * 1000; // "Podseti me kasnije" = 3 dana
+  var trenutniPodaci = null;
+
+  function el(id) { return document.getElementById(id); }
+
+  // Da se prozor ne nalepi preko drugog prozora (vodič, dodavanje proizvoda...)
+  function postojiOtvorenProzor() {
+    var tour = el('tour-overlay');
+    if (tour && tour.style.display === 'block') return true;
+    var prozori = document.querySelectorAll('[id$="-modal"]');
+    for (var i = 0; i < prozori.length; i++) {
+      if (prozori[i].id === 'mreze-modal') continue;
+      if (window.getComputedStyle(prozori[i]).display !== 'none') return true;
+    }
+    return false;
+  }
+
+  function odlozeno() {
+    try {
+      var t = parseInt(localStorage.getItem('mreze_odlozeno'), 10);
+      return !!t && (Date.now() - t) < ODLAGANJE_MS;
+    } catch (e) { return false; }
+  }
+
+  function primeniNemam() {
+    var nemam = el('mreze-nemam').checked;
+    ['mreze-instagram', 'mreze-facebook'].forEach(function (id) {
+      var polje = el(id);
+      polje.disabled = nemam;
+      polje.style.opacity = nemam ? '0.5' : '1';
+      if (nemam) polje.value = '';
+    });
+  }
+
+  window.otvoriMrezeModal = function () {
+    var p = trenutniPodaci || {};
+    el('mreze-instagram').value = p.instagram || '';
+    el('mreze-facebook').value = p.facebook || '';
+    el('mreze-nemam').checked = !!(p.mrezeOdgovor && !p.instagram && !p.facebook);
+    el('mreze-saglasnost').checked = !!p.saglasnostObjave;
+    el('mreze-status').textContent = '';
+    primeniNemam();
+    el('mreze-modal').style.display = 'flex';
+  };
+
+  window.odlozMreze = function () {
+    try { localStorage.setItem('mreze_odlozeno', String(Date.now())); } catch (e) {}
+    el('mreze-modal').style.display = 'none';
+  };
+
+  window.sacuvajMreze = async function () {
+    var token = localStorage.getItem('token');
+    var status = el('mreze-status');
+    var btn = el('mreze-sacuvaj');
+    if (!token) { status.textContent = 'Morate biti prijavljeni.'; return; }
+
+    var nemam = el('mreze-nemam').checked;
+    var ig = el('mreze-instagram').value.trim();
+    var fb = el('mreze-facebook').value.trim();
+    var saglasnost = el('mreze-saglasnost').checked;
+    if (!nemam && !ig && !fb) {
+      status.textContent = 'Upišite Instagram ili Facebook, ili označite "Nemam društvenu mrežu".';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Čuvam...';
+    status.textContent = '';
+    try {
+      var res = await fetch(backendUrl + '/profile/mreze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify({ instagram: ig, facebook: fb, nemam: nemam, saglasnost: saglasnost })
+      });
+      var r = await res.json().catch(function () { return {}; });
+      if (!res.ok) throw new Error(r.error || 'Greška pri čuvanju');
+      trenutniPodaci = Object.assign(trenutniPodaci || {}, {
+        instagram: r.instagram || '', facebook: r.facebook || '',
+        mrezeOdgovor: true, saglasnostObjave: saglasnost
+      });
+      try { localStorage.removeItem('mreze_odlozeno'); } catch (e) {}
+      status.style.color = '#166534';
+      status.textContent = '✅ Sačuvano, hvala!';
+      setTimeout(function () {
+        el('mreze-modal').style.display = 'none';
+        status.style.color = '#b91c1c';
+      }, 900);
+    } catch (err) {
+      status.textContent = err.message || 'Greška pri čuvanju';
+    }
+    btn.disabled = false;
+    btn.textContent = 'Sačuvaj';
+  };
+
+  // Poziva se iz ucitajProfil() samo kad prodavac gleda SVOJ profil
+  window.proveriMrezePopup = function (data) {
+    trenutniPodaci = data || {};
+    var tip = (data && data.tip) || localStorage.getItem('tip');
+    if (tip === 'kupac' || tip === 'oglasivac') return;
+
+    // Dugme "Društvene mreže" uvek stoji pored "Podeli profil", da se podaci mogu naknadno menjati
+    var podeli = el('btn-podeli');
+    if (podeli && !el('btn-mreze')) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.id = 'btn-mreze';
+      b.className = 'btn-inbox';
+      b.style.display = 'inline-block';
+      b.innerHTML = '<i class="fas fa-hashtag"></i> Društvene mreže';
+      b.onclick = function () { window.otvoriMrezeModal(); };
+      podeli.insertAdjacentElement('afterend', b);
+    }
+
+    // Prozor se sam pojavljuje samo dok prodavac nije odgovorio (upisao mrežu ili označio "Nemam")
+    if (data.mrezeOdgovor || data.instagram || data.facebook || odlozeno()) return;
+
+    var pokusaja = 0;
+    function cekaj() {
+      if (!postojiOtvorenProzor()) { window.otvoriMrezeModal(); return; }
+      if (++pokusaja < 60) setTimeout(cekaj, 3000);
+    }
+    setTimeout(cekaj, 2500);
+  };
+
+  document.addEventListener('DOMContentLoaded', function () {
+    el('mreze-nemam').addEventListener('change', primeniNemam);
+    el('mreze-modal').addEventListener('click', function (e) { if (e.target === this) window.odlozMreze(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && el('mreze-modal').style.display === 'flex') window.odlozMreze();
+    });
+  });
+})();
+</script>
 
 </body>
 </html>
