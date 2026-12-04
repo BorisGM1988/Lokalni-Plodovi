@@ -245,6 +245,24 @@
     </div>
 
     <div class="polje">
+      <label for="instagram">Instagram (nije obavezno)</label>
+      <input type="text" id="instagram" placeholder="@vasprofil ili link" maxlength="200" autocomplete="off">
+    </div>
+
+    <div class="polje">
+      <label for="facebook">Facebook stranica (nije obavezno)</label>
+      <input type="text" id="facebook" placeholder="link vaše Facebook stranice" maxlength="200" autocomplete="off">
+      <div class="pomoc">Dodajte ako želite da vas istaknemo na našim mrežama.</div>
+    </div>
+
+    <div class="polje">
+      <label class="uslovi">
+        <input type="checkbox" id="saglasnost-objave">
+        <span>Slažem se da LokalniPlodovi.rs može da objavi moje ime, fotografije i proizvode sa ovog profila na svojim društvenim mrežama i da me označi, ako sam upisao nalog. (nije obavezno)</span>
+      </label>
+    </div>
+
+    <div class="polje">
       <label class="uslovi">
         <input type="checkbox" id="uslovi" required>
         <span>Slažem se sa <a href="uslovi-koriscenja.html" target="_blank" rel="noopener">uslovima korišćenja</a> i <a href="politika-privatnosti.html" target="_blank" rel="noopener">politikom privatnosti</a> platforme LokalniPlodovi. <span class="obavezno">*</span></span>
@@ -326,7 +344,10 @@
       opis: document.getElementById('opis').value.trim(),
       kontaktViber: document.querySelector('input[name="viber"]').checked,
       kontaktWhatsApp: document.querySelector('input[name="whatsapp"]').checked,
-      kontaktTelegram: document.querySelector('input[name="telegram"]').checked
+      kontaktTelegram: document.querySelector('input[name="telegram"]').checked,
+      instagram: document.getElementById('instagram').value.trim(),
+      facebook: document.getElementById('facebook').value.trim(),
+      saglasnost: document.getElementById('saglasnost-objave').checked
     };
 
     if (!data.ime || !data.email || !data.lozinka || !data.telefon || !data.lokacija) {
