@@ -4,342 +4,140 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <meta name="robots" content="noindex, nofollow">
-  <title>Moj profil kupca • LokalniPlodovi.rs</title>
+  <title>Moj profil kupca | LokalniPlodovi.rs</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="mobile.css">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <style>
-    :root {
-      --zelena: #2e7d32;
-      --zelena-svetla: #4caf50;
-      --zelena-tamna: #1b5e20;
-      --zlatna-svetla: #ffd166;
-      --zemlja: #5d4037;
-      --krem: #faf7f0;
-      --krem-tamna: #f0ece0;
-      --tekst: #2c2c2c;
-      --siva: #6b7280;
+    :root { --zelena:#2e7d32; --zelena-svetla:#4caf50; --zelena-tamna:#1b5e20; --zlatna:#f5a623; --zlatna-svetla:#ffd166; --zemlja:#5d4037; --krem:#faf7f0; --tekst:#25302a; --siva:#6f7a72; --linija:#e9e3d3; }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'DM Sans',sans-serif; background:var(--krem); color:var(--tekst); line-height:1.6; min-height:100vh; display:flex; flex-direction:column; -webkit-font-smoothing:antialiased; }
+    a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible { outline:3px solid var(--zlatna); outline-offset:2px; }
+
+    /* header isti kao na početnoj */
+    header { position:sticky; top:0; z-index:1000; background:rgba(15,47,20,0.92); -webkit-backdrop-filter:saturate(1.4) blur(14px); backdrop-filter:saturate(1.4) blur(14px); border-bottom:1px solid rgba(255,255,255,0.06); }
+    nav { display:flex; justify-content:space-between; align-items:center; max-width:1240px; margin:0 auto; padding:0 28px; height:76px; position:relative; }
+    .logo { display:flex; align-items:center; gap:12px; text-decoration:none; }
+    .logo-icon { width:40px; height:40px; background:linear-gradient(135deg,#4caf50,#1b5e20); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.2rem; box-shadow:0 2px 12px rgba(76,175,80,0.4); }
+    .logo-text { font-family:'Playfair Display',serif; font-size:1.5rem; font-weight:700; color:#fff; letter-spacing:-0.3px; }
+    .logo-text span { color:var(--zlatna-svetla); }
+    nav ul { display:flex; list-style:none; gap:4px; align-items:center; }
+    nav ul li a { color:rgba(255,255,255,0.88); text-decoration:none; font-size:0.9rem; font-weight:500; padding:0.55rem 0.95rem; border-radius:50px; transition:all .2s; }
+    nav ul li a:hover { background:rgba(255,255,255,0.14); color:#fff; }
+    nav ul li a.aktivna { background:var(--zlatna); color:#1b1b1b; font-weight:700; }
+    .hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; background:none; border:none; }
+    .hamburger span { width:26px; height:2.5px; background:#fff; border-radius:3px; display:block; }
+
+    .container { width:100%; max-width:1000px; margin:0 auto; padding:2.5rem 1.5rem 5rem; flex:1; }
+
+    /* zaglavlje profila */
+    .kupac-header { display:flex; align-items:center; gap:1.4rem; flex-wrap:wrap; padding:1.8rem 2rem; margin-bottom:1.6rem; border-radius:28px; color:#fff; background:radial-gradient(500px 240px at 100% 0%, rgba(245,166,35,0.2), transparent 60%), linear-gradient(135deg,#0f3314,#2e7d32); }
+    .kupac-avatar { width:76px; height:76px; border-radius:50%; background:rgba(255,255,255,0.14); border:2px solid rgba(255,255,255,0.35); display:flex; align-items:center; justify-content:center; font-size:2rem; flex-shrink:0; }
+    .kupac-info h1 { font-family:'Playfair Display',serif; font-size:1.8rem; line-height:1.2; }
+    .kupac-info p { color:#cfe3d0; font-size:0.95rem; overflow-wrap:anywhere; }
+    .kupac-badge { display:inline-block; margin-top:0.5rem; padding:0.25rem 0.9rem; border-radius:999px; background:var(--zlatna-svetla); color:#3b2a05; font-size:0.82rem; font-weight:700; }
+
+    .tabs { display:flex; gap:0.6rem; margin-bottom:1.6rem; flex-wrap:wrap; }
+    .tab-btn { position:relative; padding:0.65rem 1.2rem; border:1px solid var(--linija); background:#fff; border-radius:999px; font:600 0.9rem 'DM Sans',sans-serif; color:var(--siva); cursor:pointer; transition:all .2s; }
+    .tab-btn:hover { border-color:var(--zelena-svetla); color:var(--zelena); }
+    .tab-btn.active { background:var(--zelena); border-color:var(--zelena); color:#fff; }
+    .tab-btn .badge { position:absolute; top:-6px; right:-6px; background:#d32f2f; color:#fff; border-radius:50%; width:20px; height:20px; font-size:0.72rem; display:none; align-items:center; justify-content:center; font-weight:700; }
+
+    .section { display:none; }
+    .section.active { display:block; }
+    .card { background:#fff; border-radius:24px; padding:1.8rem; border:1px solid var(--linija); box-shadow:0 2px 8px rgba(0,0,0,0.04); }
+    .card h2 { font-family:'Playfair Display',serif; color:var(--zemlja); margin-bottom:1.2rem; font-size:1.5rem; }
+    .uvod { color:var(--siva); margin-bottom:1.2rem; }
+    .prazno { text-align:center; padding:2.5rem 1rem; color:var(--siva); }
+    .prazno i { display:block; font-size:2.2rem; color:var(--zelena-svetla); margin-bottom:0.8rem; }
+    .prazno a { color:var(--zelena); font-weight:600; }
+
+    /* dugmad */
+    .dugme { display:inline-flex; align-items:center; justify-content:center; gap:0.45rem; padding:0.55rem 1.1rem; border:none; border-radius:999px; font:600 0.88rem 'DM Sans',sans-serif; cursor:pointer; text-decoration:none; transition:all .2s; }
+    .dugme:hover { filter:brightness(1.08); transform:translateY(-1px); }
+    .d-zelena { background:var(--zelena); color:#fff; }
+    .d-zlatna { background:var(--zlatna); color:#1b1b1b; }
+    .d-siva { background:#f0ece0; color:#5a5a5a; }
+    .d-crvena { background:#fdecea; color:#b3261e; }
+    .d-puna { width:100%; padding:0.9rem; }
+
+    /* poruke */
+    .poruka { padding:1.1rem 1.3rem; border-radius:18px; background:var(--krem); border:1px solid var(--linija); margin-bottom:0.8rem; }
+    .poruka.nova { border-left:4px solid var(--zelena); background:#f1f8f1; }
+    .poruka-od { display:flex; align-items:center; gap:0.5rem; font-weight:700; color:var(--zemlja); margin-bottom:0.3rem; }
+    .poruka-od img { width:26px; height:26px; border-radius:50%; object-fit:cover; }
+    .oznaka-novo { background:var(--zelena); color:#fff; font-size:0.7rem; padding:2px 9px; border-radius:999px; }
+    .poruka-tekst { margin-bottom:0.7rem; overflow-wrap:anywhere; }
+    .poruka-dno { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; }
+    .poruka-vreme { color:var(--siva); font-size:0.8rem; }
+    .poruka-akcije { display:flex; gap:0.5rem; flex-wrap:wrap; }
+    .odgovor-forma { display:none; margin-top:0.9rem; }
+    .odgovor-forma.otvorena { display:block; }
+    textarea, .polje { width:100%; padding:0.7rem 0.9rem; border:1.5px solid #ddd6c3; border-radius:12px; font:0.95rem 'DM Sans',sans-serif; background:#fff; color:var(--tekst); outline:none; transition:border-color .2s; }
+    textarea { min-height:84px; resize:vertical; }
+    textarea:focus, .polje:focus { border-color:var(--zelena-svetla); }
+    .potvrda { margin-top:0.6rem; padding:0.5rem 0.9rem; border-radius:10px; background:#e8f5e9; color:#1b5e20; font-weight:600; font-size:0.88rem; }
+
+    /* lista želja */
+    .zelja-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:1rem; }
+    .zelja { position:relative; padding:1rem; border-radius:20px; background:var(--krem); border:1px solid var(--linija); display:flex; flex-direction:column; gap:0.3rem; }
+    .zelja img, .zelja .bez-slike { width:100%; height:140px; border-radius:14px; object-fit:cover; margin-bottom:0.5rem; background:#e8f5e9; display:flex; align-items:center; justify-content:center; font-size:2rem; }
+    .zelja-naziv { font-weight:600; }
+    .zelja-cena { color:var(--zelena); font-weight:700; }
+    .zelja-prodavac { color:var(--siva); font-size:0.85rem; }
+    .zelja .dugme { margin-top:0.6rem; }
+    .zelja-ukloni { position:absolute; top:1.4rem; right:1.4rem; width:30px; height:30px; border:none; border-radius:50%; background:rgba(255,255,255,0.92); color:#b3261e; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,0.2); }
+
+    /* prodavci za ocenjivanje */
+    .prodavac { display:flex; align-items:center; gap:1rem; padding:0.9rem 1rem; border-radius:18px; background:var(--krem); border:1px solid var(--linija); margin-bottom:0.6rem; cursor:pointer; transition:all .2s; width:100%; text-align:left; font:inherit; color:inherit; }
+    .prodavac:hover { border-color:var(--zelena-svetla); box-shadow:0 4px 14px rgba(0,0,0,0.08); }
+    .prodavac img { width:48px; height:48px; border-radius:50%; object-fit:cover; flex-shrink:0; background:#e8f5e9; }
+    .prodavac-ime { font-weight:700; }
+    .prodavac-lok { color:var(--siva); font-size:0.85rem; }
+    .prodavac i { margin-left:auto; color:var(--zelena-svetla); }
+    .trazi { margin-bottom:1rem; }
+
+    /* podešavanja */
+    .podes { max-width:440px; margin:0 auto; display:flex; flex-direction:column; gap:0.7rem; }
+    .podes h3 { font-family:'Playfair Display',serif; color:var(--zemlja); margin-top:0.8rem; }
+    .poruka-forme { min-height:1.3rem; font-size:0.9rem; }
+
+    /* ocena (prozor) */
+    .prozor { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:3000; justify-content:center; align-items:center; padding:1rem; -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); }
+    .prozor-kutija { background:#fff; width:100%; max-width:460px; border-radius:28px; padding:2rem; box-shadow:0 20px 60px rgba(0,0,0,0.3); }
+    .prozor-kutija h3 { font-family:'Playfair Display',serif; color:var(--zemlja); font-size:1.3rem; margin-bottom:0.5rem; }
+    .zvezdice { display:flex; gap:0.4rem; margin:0.8rem 0; }
+    .zvezda { font-size:2.1rem; line-height:1; background:none; border:none; color:#ddd; cursor:pointer; transition:transform .15s; }
+    .zvezda.aktivna { color:var(--zlatna); }
+    .zvezda:hover { transform:scale(1.15); }
+    .prozor-dugmad { display:flex; gap:0.8rem; margin-top:1rem; }
+    .prozor-dugmad .dugme { flex:1; padding:0.8rem; }
+
+    /* podnožje isto kao na početnoj */
+    footer { background:#4a3128; color:#e9dccf; padding:48px 0 36px; text-align:center; }
+    .footer-btns { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-bottom:28px; }
+    .footer-btn { padding:0.7rem 1.4rem; border-radius:999px; text-decoration:none; font-weight:600; color:#fff; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.18); transition:all .25s; }
+    .footer-btn:hover { background:rgba(255,255,255,0.2); }
+    .footer-logo { font-family:'Playfair Display',serif; font-size:1.7rem; color:#fff; margin-bottom:0.4rem; }
+    footer p { margin-bottom:0.6rem; }
+    footer .linkovi a { color:#c8e6c9; }
+
+    @media (max-width:768px) {
+      nav { padding:0 16px; height:68px; }
+      .hamburger { display:flex; }
+      nav ul { display:none; position:absolute; top:100%; left:0; right:0; background:rgba(15,47,20,0.98); padding:1.2rem 1.5rem 1.8rem; flex-direction:column; align-items:stretch; gap:0.4rem; z-index:999; border-bottom:1px solid rgba(255,255,255,0.1); }
+      nav ul.open { display:flex; }
+      nav ul li a { display:block; padding:0.7rem 1rem; font-size:1rem; }
+      .container { padding:1.5rem 1rem 4rem; }
+      .kupac-header { padding:1.4rem; }
+      .tab-btn { padding:0.6rem 1rem; font-size:0.82rem; }
+      .zelja-grid { grid-template-columns:1fr 1fr; }
     }
-
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-
-    body {
-      font-family: 'DM Sans', sans-serif;
-      background: var(--krem);
-      color: var(--tekst);
-      line-height: 1.6;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-
-    header {
-      background: linear-gradient(135deg, var(--zelena-tamna), var(--zelena));
-      color: white;
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.18);
-    }
-
-    nav {
-      max-width: 1400px;
-      margin: 0 auto;
-      padding: 1.1rem 2rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .logo { display: flex; align-items: center; gap: 0.5rem; text-decoration: none; }
-
-    .logo-icon {
-      width: 38px; height: 38px;
-      background: rgba(255,255,255,0.15);
-      border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.1rem;
-      border: 1.5px solid rgba(255,255,255,0.3);
-    }
-
-    .logo-text { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; color: white; }
-    .logo-text span { color: var(--zlatna-svetla); }
-
-    nav ul { display: flex; list-style: none; gap: 0.2rem; align-items: center; }
-
-    nav ul li a {
-      color: rgba(255,255,255,0.88);
-      text-decoration: none;
-      font-size: 0.88rem; font-weight: 500;
-      padding: 0.45rem 0.85rem;
-      border-radius: 50px;
-      transition: all 0.2s;
-    }
-
-    nav ul li a:hover { background: rgba(255,255,255,0.15); color: white; }
-
-    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; }
-    .hamburger span { width: 26px; height: 2.5px; background: white; border-radius: 3px; display: block; }
-
-    .container {
-      max-width: 1000px;
-      margin: 0 auto;
-      padding: 2.5rem 1.5rem 5rem;
-      flex: 1;
-    }
-
-    .kupac-header {
-      background: white;
-      border-radius: 20px;
-      padding: 2rem;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.07);
-      display: flex;
-      align-items: center;
-      gap: 1.5rem;
-      margin-bottom: 2rem;
-      flex-wrap: wrap;
-      border: 1px solid rgba(0,0,0,0.04);
-    }
-
-    .kupac-avatar {
-      width: 80px; height: 80px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--zelena-tamna), var(--zelena));
-      display: flex; align-items: center; justify-content: center;
-      font-size: 2.2rem; color: white; flex-shrink: 0;
-      box-shadow: 0 4px 16px rgba(46,125,50,0.3);
-    }
-
-    .kupac-info h2 { font-family: 'Playfair Display', serif; color: #1e40af; font-size: 1.8rem; margin-bottom: 0.2rem; }
-    .kupac-info p { color: var(--siva); font-size: 0.95rem; }
-
-    .kupac-badge {
-      background: #d1fae5; color: #065f46;
-      padding: 0.3rem 1rem; border-radius: 50px;
-      font-size: 0.82rem; font-weight: 600;
-      display: inline-block; margin-top: 0.5rem;
-    }
-
-    .tabs { display: flex; gap: 0.6rem; margin-bottom: 2rem; flex-wrap: wrap; }
-
-    .tab-btn {
-      padding: 0.7rem 1.3rem;
-      border: 1.5px solid #e0e0e0;
-      background: white;
-      border-radius: 50px;
-      font-size: 0.9rem; font-weight: 600;
-      cursor: pointer; transition: all 0.2s;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-      position: relative;
-      font-family: 'DM Sans', sans-serif;
-      color: var(--siva);
-    }
-
-    .tab-btn:hover { border-color: var(--zelena-svetla); color: var(--zelena); }
-
-    .tab-btn.active {
-      background: var(--zelena); color: white;
-      border-color: var(--zelena);
-      box-shadow: 0 4px 14px rgba(46,125,50,0.3);
-    }
-
-    .tab-btn .badge {
-      position: absolute; top: -5px; right: -5px;
-      background: #ef4444; color: white;
-      border-radius: 50%; width: 18px; height: 18px;
-      font-size: 0.7rem; display: none;
-      align-items: center; justify-content: center; font-weight: 700;
-    }
-
-    .section { display: none; }
-    .section.active { display: block; }
-
-    .card {
-      background: white; border-radius: 20px; padding: 1.8rem;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.07);
-      border: 1px solid rgba(0,0,0,0.04);
-    }
-
-    .card h2 { font-family: 'Playfair Display', serif; color: var(--zelena); margin-bottom: 1.5rem; font-size: 1.4rem; }
-
-    .poruka-card {
-      padding: 1rem 1.2rem; border-radius: 14px;
-      background: var(--krem); border: 1px solid #e5e7eb;
-      margin-bottom: 0.8rem; transition: box-shadow 0.2s;
-    }
-
-    .poruka-card:hover { box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
-    .poruka-card.neprocitana { border-left: 4px solid #7c3aed; background: #faf5ff; }
-    .poruka-od { font-weight: 700; color: #1e40af; margin-bottom: 0.3rem; font-size: 0.95rem; }
-    .poruka-tekst { color: #333; margin-bottom: 0.5rem; line-height: 1.5; }
-    .poruka-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
-    .poruka-vreme { color: #aaa; font-size: 0.8rem; }
-
-    /* ===== ODGOVOR FORMA ===== */
-    .odgovor-forma {
-      display: none;
-      margin-top: 0.8rem;
-      background: #f0faf0;
-      border: 1px solid #c8e6c9;
-      border-radius: 10px;
-      padding: 0.9rem;
-    }
-
-    .odgovor-forma textarea {
-      width: 100%;
-      padding: 8px 12px;
-      border: 1.5px solid #e0e0e0;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      font-family: 'DM Sans', sans-serif;
-      resize: vertical;
-      outline: none;
-      transition: border-color 0.2s;
-      min-height: 80px;
-    }
-
-    .odgovor-forma textarea:focus { border-color: var(--zelena-svetla); }
-
-    .odgovor-forma-footer {
-      display: flex;
-      justify-content: flex-end;
-      gap: 0.6rem;
-      margin-top: 0.6rem;
-    }
-
-    .zelja-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
-
-    .zelja-card {
-      background: var(--krem); border: 1px solid #e5e7eb;
-      border-radius: 14px; padding: 1rem; position: relative;
-      transition: box-shadow 0.2s;
-    }
-
-    .zelja-card:hover { box-shadow: 0 4px 14px rgba(0,0,0,0.1); }
-    .zelja-card img { width: 100%; height: 140px; object-fit: cover; border-radius: 10px; margin-bottom: 0.8rem; }
-    .zelja-naziv { font-weight: 600; color: #333; margin-bottom: 0.3rem; font-size: 0.95rem; }
-    .zelja-cena { color: var(--zelena); font-weight: 700; font-size: 1.05rem; }
-    .zelja-prodavac { color: #aaa; font-size: 0.82rem; margin-top: 0.2rem; }
-
-    .zelja-ukloni {
-      position: absolute; top: 0.6rem; right: 0.6rem;
-      background: #fee2e2; color: #d32f2f;
-      border: none; border-radius: 50%; width: 28px; height: 28px;
-      cursor: pointer; font-size: 0.82rem;
-      display: flex; align-items: center; justify-content: center;
-      transition: background 0.2s;
-    }
-
-    .zelja-ukloni:hover { background: #d32f2f; color: white; }
-
-    .zelja-link {
-      display: block; margin-top: 0.8rem; text-align: center;
-      background: var(--zelena); color: white;
-      padding: 0.5rem; border-radius: 8px;
-      text-decoration: none; font-size: 0.88rem; font-weight: 600;
-      transition: background 0.2s;
-    }
-
-    .zelja-link:hover { background: var(--zelena-tamna); }
-
-    .prodavac-item {
-      display: flex; align-items: center; gap: 1rem;
-      padding: 1rem; border-radius: 14px;
-      background: var(--krem); border: 1px solid #e5e7eb;
-      margin-bottom: 0.8rem; cursor: pointer; transition: all 0.2s;
-    }
-
-    .prodavac-item:hover { box-shadow: 0 4px 14px rgba(0,0,0,0.1); border-color: var(--zelena-svetla); }
-
-    .prodavac-item img {
-      width: 50px; height: 50px; border-radius: 50%;
-      object-fit: cover; flex-shrink: 0;
-      border: 2px solid white;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-    }
-
-    .prodavac-item-info { flex: 1; }
-    .prodavac-item-ime { font-weight: 700; color: var(--tekst); font-size: 0.95rem; }
-    .prodavac-item-lok { color: var(--siva); font-size: 0.82rem; margin-top: 0.1rem; }
-
-    .zvezdice { display: flex; gap: 0.4rem; margin: 1rem 0; }
-
-    .zvezda { font-size: 2rem; cursor: pointer; color: #ddd; transition: all 0.15s; line-height: 1; }
-    .zvezda.aktivna { color: #f59e0b; }
-    .zvezda:hover { transform: scale(1.2); }
-
-    .ocena-forma textarea {
-      width: 100%; padding: 10px 14px; border: 1.5px solid #e0e0e0;
-      border-radius: 10px; font-size: 0.95rem; resize: vertical;
-      box-sizing: border-box; margin-bottom: 1rem;
-      font-family: 'DM Sans', sans-serif; outline: none;
-      transition: border-color 0.2s;
-    }
-
-    .ocena-forma textarea:focus { border-color: var(--zelena-svetla); }
-
-    .podesavanja-btn {
-      width: 100%; padding: 1rem; margin: 0.6rem 0;
-      border: none; border-radius: 14px;
-      font-size: 0.95rem; font-weight: 600; cursor: pointer;
-      font-family: 'DM Sans', sans-serif; transition: all 0.2s;
-      display: flex; align-items: center; justify-content: center; gap: 0.5rem;
-    }
-
-    .podesavanja-btn:hover { filter: brightness(1.1); transform: scale(1.01); }
-
-    footer { background: var(--zemlja); color: white; padding: 2.5rem 1.5rem 2rem; text-align: center; }
-    .footer-logo { font-family: 'Playfair Display', serif; font-size: 1.4rem; margin-bottom: 0.4rem; }
-    footer a { color: #c8e6c9; text-decoration: none; }
-    footer a:hover { text-decoration: underline; }
-
-    .modal-overlay {
-      display: none; position: fixed; top: 0; left: 0;
-      width: 100%; height: 100%;
-      background: rgba(0,0,0,0.75);
-      z-index: 3000; justify-content: center; align-items: center;
-      backdrop-filter: blur(4px);
-    }
-
-    .modal-box {
-      background: white; width: 90%; max-width: 460px;
-      border-radius: 24px; padding: 2rem;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-      animation: modalIn 0.25s ease;
-    }
-
-    @keyframes modalIn {
-      from { opacity: 0; transform: scale(0.94) translateY(10px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
-    }
-
-    .modal-box h3 { font-family: 'Playfair Display', serif; color: var(--zemlja); margin-bottom: 0.8rem; font-size: 1.3rem; }
-
-    @media (max-width: 768px) {
-      .hamburger { display: flex; }
-      nav ul {
-        display: none;
-        position: absolute; top: 62px; left: 0; right: 0;
-        background: rgba(27,94,32,0.97);
-        backdrop-filter: blur(12px);
-        flex-direction: column;
-        padding: 1.2rem 1.5rem 1.8rem;
-        gap: 0.4rem; z-index: 999;
-        border-bottom: 1px solid rgba(255,255,255,0.1);
-      }
-      nav ul.open { display: flex; }
-      nav ul li a { display: block; padding: 0.7rem 1rem; font-size: 1rem; }
-      .tabs { gap: 0.4rem; }
-      .tab-btn { padding: 0.6rem 1rem; font-size: 0.82rem; }
-      .zelja-grid { grid-template-columns: 1fr 1fr; }
-      nav { position: relative; }
-    }
-
-    @media (max-width: 480px) { .zelja-grid { grid-template-columns: 1fr; } }
-    @media (min-width: 769px) { .hamburger { display: none; } }
+    @media (max-width:480px) { .zelja-grid { grid-template-columns:1fr; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
   </style>
 </head>
 <body>
@@ -350,460 +148,334 @@
       <div class="logo-icon">🌿</div>
       <span class="logo-text">Lokalni<span>Plodovi</span></span>
     </a>
-    <button class="hamburger" onclick="toggleMenu()" aria-label="Meni">
-      <span></span><span></span><span></span>
-    </button>
+    <button class="hamburger" onclick="toggleMenu()" aria-label="Meni"><span></span><span></span><span></span></button>
     <ul id="nav-menu">
       <li><a href="index.html">Početna</a></li>
       <li><a href="Prodavci.html">Svi prodavci</a></li>
       <li><a href="mapa.html">Mapa</a></li>
       <li><a href="chat.html">Chat</a></li>
-      <li id="moj-profil-li" style="display:none;"><a href="kupac-profil.html">Moj profil</a></li>
-      <li id="odjavi-se-li" style="display:none;"><a href="#" onclick="odjaviSe()">Odjavi se</a></li>
-      <li id="prijavi-se-li"><a href="login.html">Prijavi se</a></li>
-      <li id="postani-prodavac-li"><a href="registracija.html">Postani prodavac</a></li>
+      <li><a href="blog.html">Blog</a></li>
+      <li><a href="oglasnik.html">Oglasnik</a></li>
+      <li><a href="kupac-profil.html" class="aktivna">Moj profil</a></li>
+      <li><a href="#" onclick="odjaviSe(); return false;">Odjavi se</a></li>
     </ul>
   </nav>
 </header>
 
-<div class="container">
+<main class="container">
 
   <div class="kupac-header">
     <div class="kupac-avatar">🛒</div>
     <div class="kupac-info">
-      <h2 id="kupac-ime">Učitavanje...</h2>
+      <h1 id="kupac-ime">Učitavanje...</h1>
       <p id="kupac-email"></p>
-      <span class="kupac-badge">🛒 Kupac</span>
+      <span class="kupac-badge">Kupac</span>
     </div>
   </div>
 
   <div class="tabs">
-    <button class="tab-btn active" onclick="showSection('inbox', this)">
-      <i class="fas fa-inbox"></i> Inbox
-      <span class="badge" id="inbox-badge">0</span>
-    </button>
-    <button class="tab-btn" onclick="showSection('lista-zelja', this)">
-      <i class="fas fa-heart"></i> Lista želja
-    </button>
-    <button class="tab-btn" onclick="showSection('ocene', this)">
-      <i class="fas fa-star"></i> Oceni prodavca
-    </button>
-    <button class="tab-btn" onclick="showSection('podesavanja', this)">
-      <i class="fas fa-cog"></i> Podešavanja
-    </button>
+    <button class="tab-btn active" onclick="showSection('inbox', this)"><i class="fas fa-inbox"></i> Poruke <span class="badge" id="inbox-badge">0</span></button>
+    <button class="tab-btn" onclick="showSection('lista-zelja', this)"><i class="fas fa-heart"></i> Lista želja</button>
+    <button class="tab-btn" onclick="showSection('ocene', this)"><i class="fas fa-star"></i> Oceni prodavca</button>
+    <button class="tab-btn" onclick="showSection('podesavanja', this)"><i class="fas fa-cog"></i> Podešavanja</button>
   </div>
 
-  <!-- INBOX -->
-  <div id="inbox" class="section active">
+  <section id="inbox" class="section active">
     <div class="card">
-      <h2>📬 Primljene poruke</h2>
-      <div id="inbox-lista">
-        <p style="text-align:center; color:#666; padding:2rem;">Učitavam poruke...</p>
+      <h2>Primljene poruke</h2>
+      <div id="inbox-lista"><p class="prazno">Učitavam poruke...</p></div>
+    </div>
+  </section>
+
+  <section id="lista-zelja" class="section">
+    <div class="card">
+      <h2>Lista želja</h2>
+      <div id="zelja-lista" class="zelja-grid"><p class="prazno" style="grid-column:1/-1">Učitavam...</p></div>
+    </div>
+  </section>
+
+  <section id="ocene" class="section">
+    <div class="card">
+      <h2>Oceni prodavca</h2>
+      <p class="uvod">Možeš oceniti prodavce kojima si poslao poruku. Nalog mora biti star bar 7 dana.</p>
+      <input type="search" id="trazi-prodavca" class="polje trazi" placeholder="Pretraži prodavce po imenu ili mestu" oninput="prikaziProdavce()" aria-label="Pretraga prodavaca">
+      <div id="prodavci-lista"><p class="prazno">Učitavam prodavce...</p></div>
+    </div>
+  </section>
+
+  <section id="podesavanja" class="section">
+    <div class="card">
+      <h2>Podešavanja naloga</h2>
+      <div class="podes">
+        <p class="uvod">Pozdrav, <strong id="podesavanja-ime" style="color:var(--tekst)"></strong>.</p>
+        <h3>Promena lozinke</h3>
+        <input type="password" id="lozinka-stara" class="polje" placeholder="Trenutna lozinka" autocomplete="current-password">
+        <input type="password" id="lozinka-nova" class="polje" placeholder="Nova lozinka (najmanje 6 karaktera)" autocomplete="new-password">
+        <input type="password" id="lozinka-nova2" class="polje" placeholder="Ponovi novu lozinku" autocomplete="new-password">
+        <p class="poruka-forme" id="lozinka-poruka"></p>
+        <button class="dugme d-zelena d-puna" id="lozinka-dugme" onclick="promeniLozinku()"><i class="fas fa-key"></i> Sačuvaj novu lozinku</button>
+        <h3>Prečice</h3>
+        <a class="dugme d-zelena d-puna" href="Prodavci.html"><i class="fas fa-store"></i> Pregledaj prodavce</a>
+        <a class="dugme d-zlatna d-puna" href="registracija-prodavca.html"><i class="fas fa-seedling"></i> Postani prodavac</a>
+        <button class="dugme d-crvena d-puna" onclick="odjaviSe()"><i class="fas fa-sign-out-alt"></i> Odjavi se</button>
       </div>
     </div>
-  </div>
+  </section>
 
-  <!-- LISTA ŽELJA -->
-  <div id="lista-zelja" class="section">
-    <div class="card">
-      <h2>❤️ Lista želja</h2>
-      <div id="zelja-lista" class="zelja-grid">
-        <p style="text-align:center; color:#666; padding:2rem; grid-column:1/-1;">Učitavam...</p>
-      </div>
-    </div>
-  </div>
+</main>
 
-  <!-- OCENE -->
-  <div id="ocene" class="section">
-    <div class="card">
-      <h2>⭐ Oceni prodavca</h2>
-      <p style="color:var(--siva); margin-bottom:1.5rem;">Klikni na prodavca da ostaviš ocenu i komentar:</p>
-      <div id="prodavci-lista">
-        <p style="text-align:center; color:#666; padding:2rem;">Učitavam prodavce...</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- PODEŠAVANJA -->
-  <div id="podesavanja" class="section">
-    <div class="card">
-      <h2>⚙️ Podešavanja naloga</h2>
-      <div style="max-width:400px; margin:0 auto;">
-        <p style="color:var(--siva); margin-bottom:1.5rem;">
-          Pozdrav, <strong id="podesavanja-ime" style="color:var(--tekst);"></strong>! 👋
-        </p>
-        <button class="podesavanja-btn" style="background:var(--zelena); color:white;" onclick="alert('Funkcija u razvoju')">
-          <i class="fas fa-key"></i> Promeni lozinku
-        </button>
-        <button class="podesavanja-btn" style="background:#1877f2; color:white;" onclick="window.location.href='Prodavci.html'">
-          <i class="fas fa-store"></i> Pregledaj prodavce
-        </button>
-        <button class="podesavanja-btn" style="background:#f59e0b; color:white;" onclick="window.location.href='index.html'">
-          <i class="fas fa-home"></i> Idi na početnu
-        </button>
-        <button class="podesavanja-btn" style="background:#d32f2f; color:white;" onclick="odjaviSe()">
-          <i class="fas fa-sign-out-alt"></i> Odjavi se
-        </button>
-      </div>
-    </div>
-  </div>
-
-</div>
-
-<!-- MODAL OCENA -->
-<div class="modal-overlay" id="ocena-modal">
-  <div class="modal-box">
+<div class="prozor" id="ocena-modal" role="dialog" aria-modal="true" aria-labelledby="ocena-modal-naslov">
+  <div class="prozor-kutija">
     <h3 id="ocena-modal-naslov">Oceni prodavca</h3>
-    <p style="color:var(--siva); margin-bottom:0.5rem;">Klikni na zvezdu da oceniš:</p>
     <div class="zvezdice" id="zvezdice">
-      <span class="zvezda" onclick="postaviOcenu(1)">★</span>
-      <span class="zvezda" onclick="postaviOcenu(2)">★</span>
-      <span class="zvezda" onclick="postaviOcenu(3)">★</span>
-      <span class="zvezda" onclick="postaviOcenu(4)">★</span>
-      <span class="zvezda" onclick="postaviOcenu(5)">★</span>
+      <button class="zvezda" onclick="postaviOcenu(1)" aria-label="1 zvezdica">★</button>
+      <button class="zvezda" onclick="postaviOcenu(2)" aria-label="2 zvezdice">★</button>
+      <button class="zvezda" onclick="postaviOcenu(3)" aria-label="3 zvezdice">★</button>
+      <button class="zvezda" onclick="postaviOcenu(4)" aria-label="4 zvezdice">★</button>
+      <button class="zvezda" onclick="postaviOcenu(5)" aria-label="5 zvezdica">★</button>
     </div>
-    <div class="ocena-forma">
-      <label style="font-weight:600; color:#333; display:block; margin-bottom:0.5rem;">Komentar (opciono):</label>
-      <textarea id="ocena-komentar" rows="4" placeholder="Opišite vaše iskustvo sa ovim prodavcem..."></textarea>
-    </div>
-    <p id="ocena-poruka" style="color:green; min-height:20px; text-align:center; margin-bottom:0.8rem;"></p>
-    <div style="display:flex; gap:1rem;">
-      <button onclick="zatvoriOcenaModal()" style="flex:1; padding:12px; border-radius:50px; background:#f0f0f0; color:#555; border:none; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif;">Otkaži</button>
-      <button onclick="posaljiOcenu()" style="flex:2; padding:12px; border-radius:50px; background:#f59e0b; color:white; border:none; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif;">⭐ Oceni</button>
+    <label for="ocena-komentar" style="font-weight:600;display:block;margin-bottom:0.4rem">Komentar (nije obavezan)</label>
+    <textarea id="ocena-komentar" rows="4" placeholder="Opiši svoje iskustvo sa ovim prodavcem"></textarea>
+    <p class="poruka-forme" id="ocena-poruka" style="margin-top:0.6rem;text-align:center"></p>
+    <div class="prozor-dugmad">
+      <button class="dugme d-siva" onclick="zatvoriOcenaModal()">Odustani</button>
+      <button class="dugme d-zlatna" onclick="posaljiOcenu()"><i class="fas fa-star"></i> Sačuvaj ocenu</button>
     </div>
   </div>
 </div>
 
 <footer>
-  <div style="max-width:1400px; margin:0 auto;">
+  <div style="max-width:1240px;margin:0 auto;padding:0 20px">
+    <div class="footer-btns">
+      <a href="kontakt.html" class="footer-btn">📞 Kontakt</a>
+      <a href="o-nama.html" class="footer-btn">👥 O nama</a>
+      <a href="podrzi-nas.html" class="footer-btn">💚 Podržite nas</a>
+    </div>
     <div class="footer-logo">LokalniPlodovi</div>
-    <p style="opacity:0.85; margin-bottom:1rem;">Prirodno • Zdravo • Direktno sa imanja</p>
-    <p style="opacity:0.75; margin-bottom:0.5rem;">© 2026 LokalniPlodovi</p>
-    <p>
-      <a href="politika-privatnosti.html">Politika privatnosti</a> •
-      <a href="uslovi-koriscenja.html">Uslovi korišćenja</a>
-    </p>
+    <p>Prirodno • Zdravo • Direktno sa imanja</p>
+    <p style="opacity:0.75">© 2026 LokalniPlodovi</p>
+    <p class="linkovi"><a href="politika-privatnosti.html">Politika privatnosti</a> • <a href="uslovi-koriscenja.html">Uslovi korišćenja</a></p>
   </div>
 </footer>
 
 <script>
   const backendUrl = 'https://lokalni-backend-production.up.railway.app';
   const token = localStorage.getItem('token');
-  let odabraniProdavacId = null;
-  let odabranaOcena = 0;
+  const $ = id => document.getElementById(id);
+  let odabraniProdavacId = null, odabranaOcena = 0, sviProdavci = [];
 
-  document.addEventListener('DOMContentLoaded', () => {
-    if (!token) { window.location.href = 'login.html'; }
-  });
+  // Sve što dolazi iz baze (imena, poruke, nazivi) prolazi kroz esc() pre umetanja u stranicu
+  const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  const prazno = (ikona, tekst, link) => `<div class="prazno"><i class="fas ${ikona}"></i><p>${tekst}</p>${link || ''}</div>`;
 
-  document.getElementById('moj-profil-li').style.display = 'list-item';
-  document.getElementById('odjavi-se-li').style.display = 'list-item';
-  document.getElementById('prijavi-se-li').style.display = 'none';
-  document.getElementById('postani-prodavac-li').style.display = 'none';
-
-  function toggleMenu() { document.getElementById('nav-menu').classList.toggle('open'); }
-
-  function odjaviSe() {
-    localStorage.removeItem('token');
-    localStorage.removeItem('tip');
-    window.location.href = 'index.html';
-  }
-
+  function toggleMenu() { $('nav-menu').classList.toggle('open'); }
+  function odjaviSe() { localStorage.removeItem('token'); localStorage.removeItem('tip'); location.href = 'index.html'; }
   function showSection(id, btn) {
     document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-    document.getElementById(id).classList.add('active');
+    $(id).classList.add('active');
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
   }
 
+  // Svaki poziv ide kroz api(): ako je prijava istekla, korisnik se vraća na prijavu
+  async function api(putanja, opcije = {}) {
+    const res = await fetch(backendUrl + putanja, {
+      method: opcije.method || 'GET',
+      headers: { 'Authorization': 'Bearer ' + token, ...(opcije.body ? { 'Content-Type': 'application/json' } : {}) },
+      body: opcije.body
+    });
+    if (res.status === 401 && !opcije.bezPrijave) {
+      localStorage.removeItem('token'); localStorage.removeItem('tip');
+      alert('Sesija je istekla. Prijavi se ponovo.');
+      location.replace('login.html');
+      throw new Error('401');
+    }
+    return res;
+  }
+
   async function ucitajProfil() {
     try {
-      const res = await fetch(`${backendUrl}/profile`, {
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      const data = await res.json();
-      document.getElementById('kupac-ime').textContent = data.ime || 'Kupac';
-      document.getElementById('kupac-email').textContent = data.email || '';
-      document.getElementById('podesavanja-ime').textContent = data.ime || '';
-    } catch (err) {}
+      const d = await (await api('/profile')).json();
+      $('kupac-ime').textContent = d.ime || 'Kupac';
+      $('kupac-email').textContent = d.email || '';
+      $('podesavanja-ime').textContent = d.ime || '';
+    } catch (e) { $('kupac-ime').textContent = 'Kupac'; }
   }
 
   async function ucitajInbox() {
-    const lista = document.getElementById('inbox-lista');
+    const lista = $('inbox-lista');
     try {
-      const res = await fetch(`${backendUrl}/inbox`, {
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-
-      // Provjeri expired token
-      if (res.status === 401) {
-        const data = await res.json().catch(() => ({}));
-        if (data.error && data.error.toLowerCase().includes('expired')) {
-          localStorage.clear();
-          alert('Sesija je istekla. Prijavite se ponovo.');
-          window.location.href = 'login.html';
-          return;
-        }
-      }
-
-      const poruke = await res.json();
-
-      const neprocitane = poruke.filter(p => !p.procitano).length;
-      const badge = document.getElementById('inbox-badge');
-      if (neprocitane > 0) { badge.textContent = neprocitane; badge.style.display = 'flex'; }
-
-      if (poruke.length === 0) {
-        lista.innerHTML = `<div style="text-align:center; padding:3rem; color:#666;"><div style="font-size:3rem; margin-bottom:1rem;">📭</div><p>Nema primljenih poruka.</p></div>`;
-        return;
-      }
-
-      lista.innerHTML = '';
-      poruke.forEach(p => {
-        const div = document.createElement('div');
-        div.className = `poruka-card ${!p.procitano ? 'neprocitana' : ''}`;
-        div.innerHTML = `
+      const poruke = await (await api('/inbox')).json();
+      const nove = poruke.filter(p => !p.procitano).length;
+      if (nove > 0) { $('inbox-badge').textContent = nove; $('inbox-badge').style.display = 'flex'; }
+      if (!poruke.length) { lista.innerHTML = prazno('fa-envelope-open', 'Još nema poruka. Kad ti prodavac odgovori, poruka će se pojaviti ovde.'); return; }
+      lista.innerHTML = poruke.map(p => {
+        const id = Number(p.id), od = Number(p.od_user_id);
+        return `<div class="poruka ${p.procitano ? '' : 'nova'}">
           <div class="poruka-od">
-            ${p.odSlika ? `<img src="${p.odSlika}" style="width:24px;height:24px;border-radius:50%;object-fit:cover;margin-right:6px;vertical-align:middle;">` : ''}
-            ${p.odIme || 'Nepoznat'}
-            ${!p.procitano ? '<span style="background:#7c3aed;color:white;font-size:0.7rem;padding:2px 8px;border-radius:50px;margin-left:6px;">Novo</span>' : ''}
+            ${p.odSlika ? `<img src="${esc(p.odSlika)}" alt="">` : ''}${esc(p.odIme || 'Nepoznat')}
+            ${p.procitano ? '' : '<span class="oznaka-novo">Novo</span>'}
           </div>
-          <div class="poruka-tekst">${p.tekst}</div>
-          <div class="poruka-footer">
-            <span class="poruka-vreme">${new Date(p.created_at).toLocaleString('sr-RS')}</span>
-            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-              <button onclick="toggleOdgovor(${p.id})"
-                style="background:#2e7d32;color:white;border:none;padding:4px 10px;border-radius:8px;cursor:pointer;font-size:0.8rem;">
-                ↩ Odgovori
-              </button>
-              ${!p.procitano ? `<button onclick="oznаciProcitano(${p.id},this)" style="background:#7c3aed;color:white;border:none;padding:4px 10px;border-radius:8px;cursor:pointer;font-size:0.8rem;">✓</button>` : ''}
-              <button onclick="obrisiPoruku(${p.id},this)" style="background:#d32f2f;color:white;border:none;padding:4px 10px;border-radius:8px;cursor:pointer;font-size:0.8rem;">🗑</button>
+          <div class="poruka-tekst">${esc(p.tekst).replace(/\n/g, '<br>')}</div>
+          <div class="poruka-dno">
+            <span class="poruka-vreme">${esc(new Date(p.created_at).toLocaleString('sr-RS'))}</span>
+            <div class="poruka-akcije">
+              <button class="dugme d-zelena" onclick="toggleOdgovor(${id})"><i class="fas fa-reply"></i> Odgovori</button>
+              ${p.procitano ? '' : `<button class="dugme d-siva" onclick="oznaciProcitano(${id}, this)"><i class="fas fa-check"></i> Pročitano</button>`}
+              <button class="dugme d-crvena" onclick="obrisiPoruku(${id}, this)" aria-label="Obriši poruku"><i class="fas fa-trash"></i></button>
             </div>
           </div>
-          <div class="odgovor-forma" id="odgovor-${p.id}">
-            <textarea id="tekst-${p.id}" placeholder="Napiši odgovor za ${p.odIme || 'prodavca'}..."></textarea>
-            <div class="odgovor-forma-footer">
-              <button onclick="toggleOdgovor(${p.id})"
-                style="padding:6px 14px;border-radius:8px;background:#f0f0f0;color:#555;border:none;font-weight:600;cursor:pointer;font-size:0.85rem;font-family:'DM Sans',sans-serif;">
-                Otkaži
-              </button>
-              <button onclick="posaljiOdgovor(${p.id}, ${p.od_user_id})"
-                style="padding:6px 14px;border-radius:8px;background:#2e7d32;color:white;border:none;font-weight:600;cursor:pointer;font-size:0.85rem;font-family:'DM Sans',sans-serif;">
-                <i class="fas fa-paper-plane"></i> Pošalji
-              </button>
+          <div class="odgovor-forma" id="odgovor-${id}">
+            <textarea id="tekst-${id}" placeholder="Napiši odgovor za ${esc(p.odIme || 'prodavca')}"></textarea>
+            <div class="poruka-akcije" style="justify-content:flex-end;margin-top:0.6rem">
+              <button class="dugme d-siva" onclick="toggleOdgovor(${id})">Odustani</button>
+              <button class="dugme d-zelena" onclick="posaljiOdgovor(${id}, ${od})"><i class="fas fa-paper-plane"></i> Pošalji</button>
             </div>
-          </div>`;
-        lista.appendChild(div);
-      });
-    } catch (err) {
-      lista.innerHTML = '<p style="color:red;text-align:center;">Greška pri učitavanju.</p>';
-    }
+          </div>
+        </div>`;
+      }).join('');
+    } catch (e) { if (e.message !== '401') lista.innerHTML = prazno('fa-triangle-exclamation', 'Poruke se nisu učitale. Osveži stranicu.'); }
   }
 
   function toggleOdgovor(id) {
-    const forma = document.getElementById(`odgovor-${id}`);
-    const prikazana = forma.style.display === 'block';
-    forma.style.display = prikazana ? 'none' : 'block';
-    if (!prikazana) {
-      document.getElementById(`tekst-${id}`).focus();
-    }
+    const forma = $('odgovor-' + id);
+    forma.classList.toggle('otvorena');
+    if (forma.classList.contains('otvorena')) $('tekst-' + id).focus();
   }
 
-  async function posaljiOdgovor(porukаId, kaUserId) {
-    const tekst = document.getElementById(`tekst-${porukаId}`).value.trim();
-    if (!tekst) { alert('Unesite tekst poruke!'); return; }
-
+  async function posaljiOdgovor(id, kaUserId) {
+    const tekst = $('tekst-' + id).value.trim();
+    if (!tekst) { alert('Upiši poruku.'); return; }
     try {
-      const res = await fetch(`${backendUrl}/poruka`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({ ka_user_id: kaUserId, tekst })
-      });
-
-      const data = await res.json();
-
-      if (res.ok) {
-        document.getElementById(`odgovor-${porukаId}`).style.display = 'none';
-        document.getElementById(`tekst-${porukаId}`).value = '';
-        // Prikaži potvrdu
-        const card = document.getElementById(`odgovor-${porukаId}`).closest('.poruka-card');
-        const potvrda = document.createElement('div');
-        potvrda.style.cssText = 'background:#d1fae5;color:#065f46;padding:6px 12px;border-radius:8px;font-size:0.85rem;font-weight:600;margin-top:0.5rem;';
-        potvrda.textContent = '✅ Poruka poslata!';
-        card.appendChild(potvrda);
-        setTimeout(() => potvrda.remove(), 3000);
-      } else {
-        alert(data.error || 'Greška pri slanju poruke');
-      }
-    } catch (err) {
-      alert('Greška pri slanju poruke');
-    }
+      const res = await api('/poruka', { method: 'POST', body: JSON.stringify({ ka_user_id: kaUserId, tekst }) });
+      const d = await res.json();
+      if (!res.ok) { alert(d.error || 'Poruka nije poslata.'); return; }
+      $('tekst-' + id).value = '';
+      $('odgovor-' + id).classList.remove('otvorena');
+      const potvrda = document.createElement('div');
+      potvrda.className = 'potvrda';
+      potvrda.textContent = 'Poruka je poslata.';
+      $('odgovor-' + id).closest('.poruka').appendChild(potvrda);
+      setTimeout(() => potvrda.remove(), 3000);
+    } catch (e) { if (e.message !== '401') alert('Poruka nije poslata. Proveri vezu i pokušaj ponovo.'); }
   }
 
-  async function oznаciProcitano(id, btn) {
+  async function oznaciProcitano(id, dugme) {
     try {
-      await fetch(`${backendUrl}/poruka/${id}/procitano`, {
-        method: 'PUT',
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      const card = btn.closest('.poruka-card');
-      card.classList.remove('neprocitana');
-      btn.remove();
-      const novoEl = card.querySelector('span[style*="background:#7c3aed"]');
-      if (novoEl) novoEl.remove();
-    } catch (err) {}
+      await api('/poruka/' + id + '/procitano', { method: 'PUT' });
+      const kartica = dugme.closest('.poruka');
+      kartica.classList.remove('nova');
+      const oznaka = kartica.querySelector('.oznaka-novo'); if (oznaka) oznaka.remove();
+      dugme.remove();
+      const broj = Math.max(0, (parseInt($('inbox-badge').textContent) || 0) - 1);
+      $('inbox-badge').textContent = broj; $('inbox-badge').style.display = broj ? 'flex' : 'none';
+    } catch (e) {}
   }
 
-  async function obrisiPoruku(id, btn) {
+  async function obrisiPoruku(id, dugme) {
     if (!confirm('Obrisati poruku?')) return;
     try {
-      const res = await fetch(`${backendUrl}/poruka/${id}`, {
-        method: 'DELETE',
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      if (res.ok) btn.closest('.poruka-card').remove();
-    } catch (err) {}
+      const res = await api('/poruka/' + id, { method: 'DELETE' });
+      if (res.ok) dugme.closest('.poruka').remove();
+    } catch (e) {}
   }
 
   async function ucitajListuZelja() {
-    const lista = document.getElementById('zelja-lista');
+    const lista = $('zelja-lista');
     try {
-      const res = await fetch(`${backendUrl}/lista-zelja`, {
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      const proizvodi = await res.json();
-
-      if (proizvodi.length === 0) {
-        lista.innerHTML = `<div style="text-align:center;padding:3rem;color:#666;grid-column:1/-1;"><div style="font-size:3rem;margin-bottom:1rem;">❤️</div><p>Lista želja je prazna.</p><a href="index.html" style="color:#2e7d32;font-weight:600;">Pregledaj proizvode →</a></div>`;
-        return;
-      }
-
-      lista.innerHTML = '';
-      proizvodi.forEach(p => {
-        const div = document.createElement('div');
-        div.className = 'zelja-card';
-        div.id = `zelja-${p.id}`;
-        div.innerHTML = `
-          <button class="zelja-ukloni" onclick="ukloniIzZelja(${p.id})" title="Ukloni">✕</button>
-          ${p.slika ? `<img src="${p.slika}" alt="${p.naziv}">` : `<div style="width:100%;height:140px;background:#e8f5e9;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:2rem;margin-bottom:0.8rem;">📦</div>`}
-          <div class="zelja-naziv">${p.naziv}</div>
-          <div class="zelja-cena">${p.cena} RSD</div>
-          <div class="zelja-prodavac">👤 ${p.prodavacIme}</div>
-          <a href="moj-profil.html?userId=${p.userId}" class="zelja-link">Pogledaj prodavca</a>`;
-        lista.appendChild(div);
-      });
-    } catch (err) {
-      lista.innerHTML = '<p style="color:red;text-align:center;grid-column:1/-1;">Greška pri učitavanju.</p>';
-    }
+      const proizvodi = await (await api('/lista-zelja')).json();
+      if (!proizvodi.length) { lista.innerHTML = prazno('fa-heart', 'Lista želja je prazna.', '<a href="Prodavci.html">Pregledaj prodavce</a>'); lista.style.display = 'block'; return; }
+      lista.innerHTML = proizvodi.map(p => `<div class="zelja" id="zelja-${Number(p.id)}">
+        <button class="zelja-ukloni" onclick="ukloniIzZelja(${Number(p.id)})" aria-label="Ukloni iz liste želja"><i class="fas fa-xmark"></i></button>
+        ${p.slika ? `<img src="${esc(p.slika)}" alt="${esc(p.naziv)}" loading="lazy">` : '<div class="bez-slike">📦</div>'}
+        <div class="zelja-naziv">${esc(p.naziv)}</div>
+        <div class="zelja-cena">${esc(p.cena)} RSD</div>
+        <div class="zelja-prodavac">${esc(p.prodavacIme)}</div>
+        <a href="moj-profil.html?userId=${Number(p.userId)}" class="dugme d-zelena">Pogledaj prodavca</a>
+      </div>`).join('');
+    } catch (e) { if (e.message !== '401') lista.innerHTML = prazno('fa-triangle-exclamation', 'Lista želja se nije učitala. Osveži stranicu.'); }
   }
 
-  async function ukloniIzZelja(proizvodId) {
+  async function ukloniIzZelja(id) {
     try {
-      const res = await fetch(`${backendUrl}/lista-zelja/${proizvodId}`, {
-        method: 'DELETE',
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      if (res.ok) { const el = document.getElementById(`zelja-${proizvodId}`); if (el) el.remove(); }
-    } catch (err) {}
+      const res = await api('/lista-zelja/' + id, { method: 'DELETE' });
+      if (res.ok) { const el = $('zelja-' + id); if (el) el.remove(); }
+    } catch (e) {}
   }
 
   async function ucitajProdavce() {
-    const lista = document.getElementById('prodavci-lista');
     try {
-      const res = await fetch(`${backendUrl}/svi-prodavci`);
-      const prodavci = await res.json();
-
-      if (prodavci.length === 0) { lista.innerHTML = '<p style="text-align:center;color:#666;">Nema prodavaca.</p>'; return; }
-
-      lista.innerHTML = '';
-      prodavci.forEach(p => {
-        const div = document.createElement('div');
-        div.className = 'prodavac-item';
-        div.onclick = () => otvoriOcenaModal(p.id, p.ime);
-        div.innerHTML = `
-          <img src="${p.slika || ''}" alt="${p.ime}" onerror="this.src='/placeholder-prodavac.svg'">
-          <div class="prodavac-item-info">
-            <div class="prodavac-item-ime">${p.ime}</div>
-            <div class="prodavac-item-lok">📍 ${p.lokacija || 'Nepoznato'}</div>
-          </div>
-          <span style="color:var(--zelena-svetla);font-size:1.3rem;">›</span>`;
-        lista.appendChild(div);
-      });
-    } catch (err) { lista.innerHTML = '<p style="color:red;text-align:center;">Greška pri učitavanju.</p>'; }
+      sviProdavci = await (await fetch(backendUrl + '/svi-prodavci')).json();
+      prikaziProdavce();
+    } catch (e) { $('prodavci-lista').innerHTML = prazno('fa-triangle-exclamation', 'Prodavci se nisu učitali. Osveži stranicu.'); }
   }
 
-  async function otvoriOcenaModal(prodavacId, prodavacIme) {
-    odabraniProdavacId = prodavacId;
-    odabranaOcena = 0;
-    document.getElementById('ocena-modal-naslov').textContent = `Oceni: ${prodavacIme}`;
-    document.getElementById('ocena-komentar').value = '';
-    document.getElementById('ocena-poruka').textContent = '';
-    document.querySelectorAll('.zvezda').forEach(z => z.classList.remove('aktivna'));
+  function prikaziProdavce() {
+    const q = $('trazi-prodavca').value.trim().toLowerCase();
+    const lista = sviProdavci.filter(p => (p.ime + ' ' + (p.lokacija || '')).toLowerCase().includes(q));
+    $('prodavci-lista').innerHTML = lista.length ? lista.map(p => `<button class="prodavac" onclick="otvoriOcenaModal(${Number(p.id)})">
+        <img src="${esc(p.slika || '')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+        <div><div class="prodavac-ime">${esc(p.ime)}</div><div class="prodavac-lok">${esc(p.lokacija || 'Lokacija nije navedena')}</div></div>
+        <i class="fas fa-chevron-right"></i>
+      </button>`).join('') : prazno('fa-magnifying-glass', 'Nema prodavaca za ovu pretragu.');
+  }
 
+  async function otvoriOcenaModal(id) {
+    const prodavac = sviProdavci.find(p => Number(p.id) === id);
+    odabraniProdavacId = id; odabranaOcena = 0;
+    $('ocena-modal-naslov').textContent = 'Oceni: ' + (prodavac ? prodavac.ime : 'prodavca');
+    $('ocena-komentar').value = ''; $('ocena-poruka').textContent = '';
+    osveziZvezdice(0);
     try {
-      const res = await fetch(`${backendUrl}/moja-ocena/${prodavacId}`, {
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      const postojeca = await res.json();
+      const postojeca = await (await api('/moja-ocena/' + id)).json();
       if (postojeca) {
-        odabranaOcena = postojeca.ocena;
-        osvežiZvezdice(postojeca.ocena);
-        document.getElementById('ocena-komentar').value = postojeca.komentar || '';
-        document.getElementById('ocena-poruka').textContent = 'Već si ocenio ovog prodavca. Možeš izmeniti ocenu.';
-        document.getElementById('ocena-poruka').style.color = '#666';
+        odabranaOcena = postojeca.ocena; osveziZvezdice(postojeca.ocena);
+        $('ocena-komentar').value = postojeca.komentar || '';
+        $('ocena-poruka').textContent = 'Već si ocenio ovog prodavca. Možeš da izmeniš ocenu.';
+        $('ocena-poruka').style.color = '#6f7a72';
       }
-    } catch (err) {}
-
-    document.getElementById('ocena-modal').style.display = 'flex';
+    } catch (e) { if (e.message === '401') return; }
+    $('ocena-modal').style.display = 'flex';
   }
 
-  function zatvoriOcenaModal() { document.getElementById('ocena-modal').style.display = 'none'; }
-  function postaviOcenu(n) { odabranaOcena = n; osvežiZvezdice(n); }
-
-  function osvežiZvezdice(n) {
-    document.querySelectorAll('.zvezda').forEach((z, i) => {
-      z.classList.toggle('aktivna', i < n);
-    });
-  }
+  function zatvoriOcenaModal() { $('ocena-modal').style.display = 'none'; }
+  function postaviOcenu(n) { odabranaOcena = n; osveziZvezdice(n); }
+  function osveziZvezdice(n) { document.querySelectorAll('.zvezda').forEach((z, i) => z.classList.toggle('aktivna', i < n)); }
 
   async function posaljiOcenu() {
-    if (!odabranaOcena) {
-      document.getElementById('ocena-poruka').textContent = 'Izaberite ocenu!';
-      document.getElementById('ocena-poruka').style.color = 'red';
-      return;
-    }
-    const komentar = document.getElementById('ocena-komentar').value.trim();
+    const por = $('ocena-poruka');
+    if (!odabranaOcena) { por.textContent = 'Izaberi ocenu od 1 do 5 zvezdica.'; por.style.color = '#b3261e'; return; }
     try {
-      const res = await fetch(`${backendUrl}/ocena`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-        body: JSON.stringify({ za_user_id: odabraniProdavacId, ocena: odabranaOcena, komentar })
-      });
-      const result = await res.json();
-      if (res.ok) {
-        document.getElementById('ocena-poruka').textContent = '✅ Ocena uspešno dodata!';
-        document.getElementById('ocena-poruka').style.color = 'green';
-        setTimeout(() => zatvoriOcenaModal(), 1500);
-      } else {
-        document.getElementById('ocena-poruka').textContent = result.error || 'Greška';
-        document.getElementById('ocena-poruka').style.color = 'red';
-      }
-    } catch (err) {
-      document.getElementById('ocena-poruka').textContent = 'Greška pri slanju';
-      document.getElementById('ocena-poruka').style.color = 'red';
-    }
+      const res = await api('/ocena', { method: 'POST', body: JSON.stringify({ za_user_id: odabraniProdavacId, ocena: odabranaOcena, komentar: $('ocena-komentar').value.trim() }) });
+      const d = await res.json();
+      por.textContent = res.ok ? 'Ocena je sačuvana.' : (d.error || 'Ocena nije sačuvana.');
+      por.style.color = res.ok ? '#1b5e20' : '#b3261e';
+      if (res.ok) setTimeout(zatvoriOcenaModal, 1500);
+    } catch (e) { if (e.message !== '401') { por.textContent = 'Ocena nije sačuvana. Proveri vezu i pokušaj ponovo.'; por.style.color = '#b3261e'; } }
   }
 
-  document.getElementById('ocena-modal').addEventListener('click', function(e) {
-    if (e.target === this) zatvoriOcenaModal();
-  });
+  async function promeniLozinku() {
+    const stara = $('lozinka-stara').value, nova = $('lozinka-nova').value, nova2 = $('lozinka-nova2').value;
+    const por = $('lozinka-poruka'), dugme = $('lozinka-dugme');
+    por.style.color = '#b3261e';
+    if (!stara || !nova) { por.textContent = 'Upiši trenutnu i novu lozinku.'; return; }
+    if (nova.length < 6) { por.textContent = 'Nova lozinka mora imati najmanje 6 karaktera.'; return; }
+    if (nova !== nova2) { por.textContent = 'Nova lozinka se ne poklapa u oba polja.'; return; }
+    dugme.disabled = true;
+    try {
+      const res = await api('/promeni-lozinku', { method: 'POST', bezPrijave: true, body: JSON.stringify({ trenutnaLozinka: stara, novaLozinka: nova }) });
+      const d = await res.json();
+      if (res.ok) { por.style.color = '#1b5e20'; por.textContent = 'Lozinka je promenjena.'; $('lozinka-stara').value = $('lozinka-nova').value = $('lozinka-nova2').value = ''; }
+      else por.textContent = d.error || 'Lozinka nije promenjena.';
+    } catch (e) { por.textContent = 'Lozinka nije promenjena. Proveri vezu i pokušaj ponovo.'; }
+    dugme.disabled = false;
+  }
 
-  ucitajProfil();
-  ucitajInbox();
-  ucitajListuZelja();
-  ucitajProdavce();
+  $('ocena-modal').addEventListener('click', e => { if (e.target === $('ocena-modal')) zatvoriOcenaModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') zatvoriOcenaModal(); });
+
+  if (!token) { location.replace('login.html'); }
+  else { ucitajProfil(); ucitajInbox(); ucitajListuZelja(); ucitajProdavce(); }
 </script>
 </body>
 </html>
