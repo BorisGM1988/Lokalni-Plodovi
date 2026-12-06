@@ -501,7 +501,14 @@ html[data-tema="dan-drzavnosti"] { --tema-traka: #0a2a52; --tema-hero: linear-gr
 html[data-tema="osmi-mart"] { --tema-traka: linear-gradient(90deg,#8e24aa,#d81b60,#8e24aa); --tema-hero: linear-gradient(160deg, rgba(156,39,176,0.32), rgba(244,143,177,0.12) 70%); }
 html[data-tema="uskrs"] { --tema-traka: linear-gradient(90deg,#2e7d32,#7cb342,#2e7d32); --tema-hero: linear-gradient(160deg, rgba(255,193,7,0.3), rgba(124,179,66,0.12) 70%); }
 html[data-tema="prvi-maj"] { --tema-traka: linear-gradient(90deg,#1b5e20,#43a047,#1b5e20); --tema-hero: linear-gradient(160deg, rgba(255,235,59,0.22), rgba(15,47,20,0) 70%); }
-
+/* Nova godina i Dan državnosti: zimska pozadina (menja se samo slika, ostalo ostaje isto) */
+html[data-tema="nova-godina"] .hero,
+html[data-tema="dan-drzavnosti"] .hero {
+  background-image:
+    radial-gradient(900px 480px at 85% 0%, rgba(245,166,35,0.12), transparent 60%),
+    linear-gradient(160deg, rgba(15,47,20,0.62), rgba(15,47,20,0.34) 80%),
+    url('hero-zima.jpg');
+}
 /* Dan državnosti: trobojka na vrhu trake */
 html[data-tema="dan-drzavnosti"] .tema-pozdrav { padding-top: 18px; }
 html[data-tema="dan-drzavnosti"] .tema-pozdrav::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 9px; background: linear-gradient(180deg,#c6363c 0 3px,#1d56a5 3px 6px,#fff 6px 9px); }
