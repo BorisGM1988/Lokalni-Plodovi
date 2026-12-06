@@ -568,6 +568,7 @@
     <button class="tab" onclick="prikaziSekciju('oglasnik',this);ucitajOglase()"><i class="fas fa-bullhorn"></i> Oglasnik</button>
     <button class="tab" onclick="prikaziSekciju('baneri',this);ucitajBanere()"><i class="fas fa-ad"></i> Baneri</button>
     <button class="tab" onclick="prikaziSekciju('reklame',this);ucitajReklame()"><i class="fas fa-th-large"></i> Reklame</button>
+    <button class="tab" onclick="prikaziSekciju('tema',this);ucitajTemu()"><i class="fas fa-snowflake"></i> Tema</button>
   </div>
 
   <!-- PRODAVAČI -->
@@ -787,8 +788,32 @@
     </div>
     <div class="rk-grid" id="reklame-parcele"></div>
   </div>
-
+  <!-- TEMA POČETNE STRANE -->
+  <div id="sec-tema" class="section">
+    <div class="email-card">
+      <h3><i class="fas fa-snowflake" style="color:var(--green-700);margin-right:.5rem;"></i>Tema početne strane</h3>
+      <p class="stat-note" id="tema-status">Učitavam...</p>
+      <div class="form-group">
+        <label>Aktivna tema</label>
+        <select id="tema-izbor">
+          <option value="auto">Automatski (po datumu)</option>
+          <option value="iskljuceno">Isključeno (običan izgled)</option>
+          <option value="nova-godina">Nova godina i Božić</option>
+          <option value="dan-drzavnosti">Dan državnosti</option>
+          <option value="osmi-mart">8. mart</option>
+          <option value="uskrs">Uskrs</option>
+          <option value="prvi-maj">1. maj</option>
+        </select>
+      </div>
+      <p class="stat-note">Automatski: Nova godina 1. dec do 14. jan, Dan državnosti 14. do 17. feb, 8. mart 6. do 9. mart, Uskrs 5 dana pre i 1 dan posle, 1. maj 30. apr do 2. maj. Posetioci vide promenu za oko pola minuta.</p>
+      <div style="display:flex;gap:.7rem;flex-wrap:wrap;">
+        <button class="btn btn-ghost" onclick="pregledTeme()"><i class="fas fa-eye"></i> Pregledaj</button>
+        <button class="btn btn-primary" id="tema-sacuvaj" onclick="sacuvajTemu()"><i class="fas fa-save"></i> Sačuvaj</button>
+      </div>
+    </div>
+  </div>
   <!-- PORUKE IZ SLUZBENOG NALOGA -->
+  
   <div id="sec-poruke" class="section">
     <div class="email-card">
       <h3><i class="fas fa-comments" style="color:var(--green-700);margin-right:.5rem;"></i>Poruka u chat (kao Lokalni Plodovi)</h3>
@@ -2550,7 +2575,41 @@ async function posaljiPoruke() {
     btn.disabled = false;
   }, '📨');
 }
+// ── TEMA POČETNE STRANE ──
+const TEME_NAZIVI = { 'auto':'Automatski (po datumu)', 'iskljuceno':'Isključeno (običan izgled)', 'nova-godina':'Nova godina i Božić', 'dan-drzavnosti':'Dan državnosti', 'osmi-mart':'8. mart', 'uskrs':'Uskrs', 'prvi-maj':'1. maj' };
 
+async function ucitajTemu() {
+  const st = document.getElementById('tema-status');
+  try {
+    const res = await fetch(`${backendUrl}/tema?t=${Date.now()}`);
+    const d = await res.json();
+    document.getElementById('tema-izbor').value = d.tema;
+    st.textContent = 'Trenutno izabrano: ' + (TEME_NAZIVI[d.tema] || d.tema);
+  } catch { st.textContent = 'Greška pri učitavanju'; }
+}
+
+async function sacuvajTemu() {
+  const tema = document.getElementById('tema-izbor').value;
+  const btn = document.getElementById('tema-sacuvaj');
+  btn.disabled = true;
+  try {
+    const res = await fetch(`${backendUrl}/admin/tema`, {
+      method: 'PUT',
+      headers: { 'Content-Type':'application/json', 'x-admin-password':adminLozinka },
+      body: JSON.stringify({ tema })
+    });
+    const d = await res.json();
+    if (res.ok) { toast('Tema je sačuvana. Posetioci je vide za oko pola minuta.'); ucitajTemu(); }
+    else toast(d.error || 'Greška pri čuvanju', 'error');
+  } catch { toast('Greška pri povezivanju', 'error'); }
+  btn.disabled = false;
+}
+
+function pregledTeme() {
+  const t = document.getElementById('tema-izbor').value;
+  const q = t === 'auto' ? '' : '?tema=' + (t === 'iskljuceno' ? 'nista' : t);
+  window.open('https://lokalniplodovi.rs/' + q, '_blank');
+}
 // ── CSV EXPORT ──
 function exportCSV(tip) {
   const datasets = {
