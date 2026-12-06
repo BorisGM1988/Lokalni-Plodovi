@@ -480,7 +480,44 @@
     .footer-tagline { opacity: 0.85; margin-bottom: 1.2rem; }
     .footer-links { margin-top: 1rem; opacity: 0.9; font-size: 0.92rem; }
     .footer-links a { color: #c8e6c9; text-decoration: underline; }
+/* ===== PRAZNIČNE TEME (samo početna; uključuje ih skripta u head-u) ===== */
+.tema-pozdrav { position: relative; overflow: hidden; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; padding: 11px 16px; color: #fff; font-weight: 600; font-size: 0.95rem; text-align: center; background: var(--tema-traka, #2e7d32); }
+.tema-pozdrav::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 40%, rgba(255,255,255,0.2) 50%, transparent 60%); transform: translateX(-100%); animation: tema-sjaj 5s ease-in-out infinite; pointer-events: none; }
+.tema-pozdrav > * { position: relative; z-index: 1; }
+.tema-fx-dugme { background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.45); color: #fff; border-radius: 999px; padding: 4px 12px; font: 600 0.74rem 'DM Sans', sans-serif; cursor: pointer; }
+.tema-fx-dugme:hover { background: rgba(255,255,255,0.3); }
+@keyframes tema-sjaj { to { transform: translateX(100%); } }
 
+#tema-fx { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 900; }
+#tema-fx span { position: absolute; top: -40px; color: #8ec5ee; text-shadow: 0 0 4px rgba(90,140,200,0.55); animation: tema-pad linear infinite; will-change: transform; }
+@keyframes tema-pad { from { transform: translate3d(0,-5vh,0) rotate(0deg); } to { transform: translate3d(var(--dx,0),105vh,0) rotate(360deg); } }
+html[data-fx="off"] #tema-fx { display: none; }
+html[data-fx="off"] .tema-pozdrav::after, html[data-fx="off"] header::after { animation: none; }
+
+html[data-tema] .hero::before { content: ""; position: absolute; inset: 0; background: var(--tema-hero); pointer-events: none; }
+
+html[data-tema="nova-godina"] { --tema-traka: linear-gradient(90deg,#7f1d1d,#c62828,#7f1d1d); --tema-hero: linear-gradient(160deg, rgba(160,20,30,0.4), rgba(15,47,20,0) 70%); }
+html[data-tema="dan-drzavnosti"] { --tema-traka: #0a2a52; --tema-hero: linear-gradient(160deg, rgba(198,54,60,0.3), rgba(12,64,118,0.22) 60%, rgba(15,47,20,0)); }
+html[data-tema="osmi-mart"] { --tema-traka: linear-gradient(90deg,#8e24aa,#d81b60,#8e24aa); --tema-hero: linear-gradient(160deg, rgba(156,39,176,0.32), rgba(244,143,177,0.12) 70%); }
+html[data-tema="uskrs"] { --tema-traka: linear-gradient(90deg,#2e7d32,#7cb342,#2e7d32); --tema-hero: linear-gradient(160deg, rgba(255,193,7,0.3), rgba(124,179,66,0.12) 70%); }
+html[data-tema="prvi-maj"] { --tema-traka: linear-gradient(90deg,#1b5e20,#43a047,#1b5e20); --tema-hero: linear-gradient(160deg, rgba(255,235,59,0.22), rgba(15,47,20,0) 70%); }
+
+/* Dan državnosti: trobojka na vrhu trake */
+html[data-tema="dan-drzavnosti"] .tema-pozdrav { padding-top: 18px; }
+html[data-tema="dan-drzavnosti"] .tema-pozdrav::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 9px; background: linear-gradient(180deg,#c6363c 0 3px,#1d56a5 3px 6px,#fff 6px 9px); }
+
+/* Nova godina: treperave lampice ispod headera */
+html[data-tema="nova-godina"] header::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 14px; pointer-events: none;
+  background:
+    radial-gradient(circle at 12px 7px, #ff5252 0 4px, transparent 5px),
+    radial-gradient(circle at 42px 7px, #ffd166 0 4px, transparent 5px),
+    radial-gradient(circle at 72px 7px, #69f0ae 0 4px, transparent 5px),
+    radial-gradient(circle at 102px 7px, #40c4ff 0 4px, transparent 5px);
+  background-size: 120px 14px; background-repeat: repeat-x;
+  animation: tema-sijalice 1.8s ease-in-out infinite alternate;
+}
+@keyframes tema-sijalice { from { opacity: 0.55; } to { opacity: 1; } }
     /* ===== RESPONSIVE ===== */
     @media (max-width: 900px) {
       .hero-grid { grid-template-columns: 1fr; }
@@ -546,6 +583,113 @@
       *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
     }
   </style>
+  <script>
+/* ===== PRAZNIČNE TEME (samo početna strana) =====
+   Sve ugasiti odjednom: promeni TEME_UGASENE u true.
+   Pregled bez uticaja na posetioce: /?tema=osmi-mart  (ili /?tema=nista za običan izgled).
+   Izbor teme je u admin panelu, tab "Tema". Uskrs se računa iz tabele USKRS (jedan red po godini). */
+(function () {
+  var TEME_UGASENE = false;
+  var BACKEND = 'https://lokalni-backend-production.up.railway.app';
+  var TEME = {
+    'nova-godina':    { pozdrav: '🎄 Srećna Nova godina i Božić od vaših lokalnih proizvođača! 🎄', cest: ['❄','❅','❆'], broj: 26 },
+    'dan-drzavnosti': { pozdrav: 'Srećan Dan državnosti Srbije!' },
+    'osmi-mart':      { pozdrav: '🌷 Srećan 8. mart! Hvala svim ženama koje hrane Srbiju: domaćicama i proizvođačicama! 🌷', cest: ['🌷','🌸','🌼'], broj: 18 },
+    'uskrs':          { pozdrav: '🐣 Hristos vaskrse! Srećan Uskrs svim našim proizvođačima i kupcima! 🥚', cest: ['🥚','🌼','🐣'], broj: 16 },
+    'prvi-maj':       { pozdrav: '🌿 Srećan 1. maj! Praznik rada i prvomajski uranak, najlepši uz domaće sa imanja! 🧺', cest: ['🌿','🍃','🌼'], broj: 18 }
+  };
+  var USKRS = { 2027: '05-02', 2028: '04-16', 2029: '04-08', 2030: '04-28' };   // pravoslavni Uskrs (MM-DD)
+  var PERIODI = [ ['nova-godina','12-01','01-14'], ['dan-drzavnosti','02-14','02-17'], ['osmi-mart','03-06','03-09'], ['prvi-maj','04-30','05-02'] ];
+
+  function dd(n) { return (n < 10 ? '0' : '') + n; }
+  function poDatumu() {
+    var sad = new Date(), g = sad.getFullYear(), m = dd(sad.getMonth() + 1) + '-' + dd(sad.getDate());
+    if (USKRS[g]) {
+      var p = USKRS[g].split('-'), u = new Date(g, +p[0] - 1, +p[1]);
+      var od = new Date(u); od.setDate(u.getDate() - 5);
+      var kraj = new Date(u); kraj.setDate(u.getDate() + 1);
+      var danas = new Date(g, sad.getMonth(), sad.getDate());
+      if (danas >= od && danas <= kraj) return 'uskrs';
+    }
+    for (var i = 0; i < PERIODI.length; i++) {
+      var P = PERIODI[i];
+      if (P[1] <= P[2] ? (m >= P[1] && m <= P[2]) : (m >= P[1] || m <= P[2])) return P[0];
+    }
+    return null;
+  }
+  function odluci(v) {
+    if (TEME_UGASENE || v === 'iskljuceno') return null;
+    if (v && v !== 'auto' && TEME[v]) return v;
+    return poDatumu();
+  }
+
+  var root = document.documentElement, param = null, kes = null, trenutna = null;
+  try { param = new URLSearchParams(location.search).get('tema'); } catch (e) {}
+  try {
+    kes = localStorage.getItem('lp_tema');
+    if (localStorage.getItem('lp_tema_fx') === 'off') root.setAttribute('data-fx', 'off');
+  } catch (e) {}
+
+  function primeni(id) {
+    trenutna = id;
+    if (id) root.setAttribute('data-tema', id); else root.removeAttribute('data-tema');
+  }
+  primeni(param !== null ? (TEME[param] ? param : null) : odluci(kes || 'auto'));
+
+  function gradi() {
+    var a = document.getElementById('tema-pozdrav'), b = document.getElementById('tema-fx');
+    if (a) a.remove();
+    if (b) b.remove();
+    var t = trenutna && TEME[trenutna], hero = document.querySelector('.hero');
+    if (!t || !hero) return;
+    var s = document.createElement('div');
+    s.id = 'tema-pozdrav'; s.className = 'tema-pozdrav';
+    var tx = document.createElement('span');
+    tx.textContent = t.pozdrav;
+    s.appendChild(tx);
+    if (t.cest) {
+      var dugme = document.createElement('button');
+      dugme.type = 'button'; dugme.className = 'tema-fx-dugme';
+      dugme.textContent = root.getAttribute('data-fx') === 'off' ? 'Uključi animacije' : 'Isključi animacije';
+      dugme.onclick = function () {
+        var ugasi = root.getAttribute('data-fx') !== 'off';
+        if (ugasi) root.setAttribute('data-fx', 'off'); else root.removeAttribute('data-fx');
+        dugme.textContent = ugasi ? 'Uključi animacije' : 'Isključi animacije';
+        try { localStorage.setItem('lp_tema_fx', ugasi ? 'off' : 'on'); } catch (e) {}
+      };
+      s.appendChild(dugme);
+      if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+        var c = document.createElement('div');
+        c.id = 'tema-fx'; c.setAttribute('aria-hidden', 'true');
+        var n = innerWidth < 700 ? Math.round(t.broj / 2) : t.broj;
+        for (var i = 0; i < n; i++) {
+          var e = document.createElement('span');
+          e.textContent = t.cest[i % t.cest.length];
+          e.style.left = (Math.random() * 100) + '%';
+          e.style.fontSize = (12 + Math.random() * 16) + 'px';
+          e.style.animationDuration = (9 + Math.random() * 10) + 's';
+          e.style.animationDelay = (-Math.random() * 18) + 's';
+          e.style.setProperty('--dx', (Math.random() * 80 - 40) + 'px');
+          c.appendChild(e);
+        }
+        document.body.appendChild(c);
+      }
+    }
+    hero.parentNode.insertBefore(s, hero);
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    gradi();
+    if (param !== null || TEME_UGASENE) return;
+    fetch(BACKEND + '/tema').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (!d || !d.tema) return;
+      try { localStorage.setItem('lp_tema', d.tema); } catch (e) {}
+      var nova = odluci(d.tema);
+      if (nova !== trenutna) { primeni(nova); gradi(); }
+    }).catch(function () {});
+  });
+})();
+</script>
 </head>
 <body>
 
