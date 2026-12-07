@@ -547,11 +547,17 @@ async function moji() {
         <button class="dugme" data-a="prodato" data-id="${o.id}">Prodato / skini</button></div>
         <div class="kutija" id="ist-${o.id}" hidden><b>Istaknuti oglas: ${PLACANJE.cena} RSD za ${PLACANJE.dana} dana</b><br>
         Uplatite na račun <b>${e(PLACANJE.racun)}</b>, primalac <b>${e(PLACANJE.primalac)}</b>, svrha: <b>Podrška sajtu Lokalni Plodovi</b>.<br>
-        Posle uplate javite se na <b>${e(PLACANJE.kontakt)}</b> i napišite broj oglasa: <b>${o.id}</b>. Oglas dobija zlatni okvir i prikazuje se na vrhu liste.</div></div>`;
+        Broj vašeg oglasa je <b>${o.id}</b>. Oglas dobija zlatni okvir i prikazuje se na vrhu liste.<br><button class="dugme glavno" style="margin-top:12px;min-height:42px" data-a="zahtev" data-id="${o.id}"><i class="fas fa-paper-plane"></i> Pošalji zahtev</button> <small>Kliknite i javićemo vam se, ne morate da zovete.</small></div></div>`;
     }).join('') : '<p class="prazno">Još nemate oglasa.</p>';
     $('moji').querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', async () => {
       const id = b.dataset.id, a = b.dataset.a;
       if (a === 'istakni') { $('ist-' + id).hidden = !$('ist-' + id).hidden; return; }
+      if (a === 'zahtev') {
+        b.disabled = true;
+        try { const d = await api('/oglasi/' + id + '/zahtev-isticanja', { method: 'POST' }); b.textContent = 'Zahtev je poslat'; toast(d.message); }
+        catch (er) { b.disabled = false; toast(er.message); }
+        return;
+      }
       if (a === 'prodato' && !confirm('Skinuti oglas?')) return;
       try {
         const d = a === 'obnovi' ? await api('/oglasi/' + id + '/obnovi', { method: 'POST' }) : await api('/oglasi/' + id, { method: 'DELETE' });
