@@ -741,6 +741,7 @@
         <select id="filter-oglasi" class="search-input" style="min-width:auto;border-radius:8px;cursor:pointer;" onchange="renderOglasi()">
           <option value="svi">Svi oglasi</option>
           <option value="prijavljeni">🚩 Prijavljeni</option>
+          <option value="zahtev">🔔 Traže isticanje</option>
           <option value="istaknuti">⭐ Istaknuti</option>
           <option value="istekli">Istekli</option>
           <option value="skinuti">Skinuti (sakriveni)</option>
@@ -2241,8 +2242,10 @@ function renderOglasi() {
   let lista = oglasiData.filter(o => `${o.naslov||''} ${o.autorIme||''} ${o.autorEmail||''} ${o.mesto||''} ${o.kategorija||''}`.toLowerCase().includes(q));
   if (f === 'prijavljeni') lista = lista.filter(o => o.prijave > 0);
   else if (f === 'istaknuti') lista = lista.filter(o => o.istaknut);
+  else if (f === 'zahtev') lista = lista.filter(o => o.zahtevIsticanja && !o.skinut && !o.istekao);
   else if (f === 'istekli') lista = lista.filter(o => o.istekao);
   else if (f === 'skinuti') lista = lista.filter(o => o.skinut);
+  lista.sort((a, b) => (b.zahtevIsticanja ? 1 : 0) - (a.zahtevIsticanja ? 1 : 0));
   document.getElementById('cnt-oglasi').textContent = `${lista.length} oglasa`;
   if (!lista.length) {
     div.innerHTML = '<div style="padding:3rem;text-align:center;color:var(--muted)"><i class="fas fa-bullhorn" style="font-size:2rem;display:block;margin-bottom:.5rem;"></i>Nema oglasa</div>';
@@ -2256,6 +2259,7 @@ function renderOglasi() {
       else if (o.istekao) status = '<span class="badge badge-orange">Istekao</span>';
       else status = '<span class="badge badge-green">Aktivan</span>';
       if (o.istaknut && !o.skinut && !o.istekao) status += ` <span class="badge badge-yellow">Istaknut do ${fmt(o.istaknutDo)}</span>`;
+      if (o.zahtevIsticanja && !o.skinut && !o.istekao) status += ' <span class="badge badge-red">🔔 Traži isticanje ' + fmt(o.zahtevIsticanja) + '</span>';
       return `<tr>
         <td style="color:var(--muted);font-size:.78rem">#${o.id}</td>
         <td class="cell-truncate" style="max-width:220px"><b>${escH(o.naslov)}</b><br><small style="color:var(--muted)">${escH(o.kategorija)}</small></td>
