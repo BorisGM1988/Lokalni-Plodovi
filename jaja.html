@@ -328,6 +328,9 @@
       font-size:0.85rem; color:var(--siva); line-height:1.5; margin-bottom:0.7rem;
       display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;
     }
+    .product-opis.otvoren { display:block; -webkit-line-clamp:unset; overflow:visible; }
+    .opis-vise { background:none; border:none; color:var(--zelena); font-weight:700; font-size:0.82rem; cursor:pointer; padding:0; margin:-0.3rem 0 0.7rem; font-family:'DM Sans',sans-serif; text-align:left; align-self:flex-start; }
+    .opis-vise:hover { text-decoration:underline; }
     .product-datum { font-size:0.75rem; color:#aaa; margin-bottom:1rem; }
     .card-actions { display:flex; gap:0.5rem; margin-top:auto; }
     .btn {
@@ -714,7 +717,27 @@
     });
     container.innerHTML = '';
     container.appendChild(grid);
+    dodajPrikaziVise();
     upisiStrukturiranepodatke(proizvodi);
+  }
+
+  // "Prikaži više" samo za opise koje je CSS skratio
+  function dodajPrikaziVise() {
+    document.querySelectorAll('.product-opis').forEach(p => {
+      if (p.nextElementSibling && p.nextElementSibling.classList.contains('opis-vise')) return;
+      if (p.scrollHeight <= p.clientHeight + 1) return;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opis-vise';
+      b.textContent = 'Prikaži više';
+      b.setAttribute('aria-expanded', 'false');
+      b.onclick = () => {
+        const otvoren = p.classList.toggle('otvoren');
+        b.textContent = otvoren ? 'Prikaži manje' : 'Prikaži više';
+        b.setAttribute('aria-expanded', String(otvoren));
+      };
+      p.after(b);
+    });
   }
 
   // Strukturirani podaci (Google): lista proizvoda koji su stvarno prikazani na stranici
