@@ -400,6 +400,17 @@
     .hero-kolaz .k1, .hero-kolaz .k2, .hero-kolaz .k3 { position: relative; }
     .hero-reklama { position: relative; display: block; width: 100%; height: 100%; }
     .hero-reklama .reklama-oznaka { top: 12px; left: 12px; }
+    .hero-reklama { background: #fff; overflow: hidden; }
+    .hero-kolaz .hero-reklama-bg {
+      position: absolute; inset: -20px;
+      width: calc(100% + 40px); height: calc(100% + 40px);
+      object-fit: cover; filter: blur(18px) brightness(0.92);
+    }
+    .hero-kolaz .hero-reklama-img {
+      position: relative; z-index: 1;
+      width: 100%; height: 100%; object-fit: contain;
+    }
+    .hero-reklama .reklama-oznaka { z-index: 2; }
     @media (max-width: 900px) {
       .hero-kolaz.ima-reklame { display: flex; gap: 10px; margin-top: 26px; }
       .hero-kolaz.ima-reklame > div { display: none; }
@@ -1265,13 +1276,21 @@ html[data-tema="nova-godina"] header::after {
       a.rel = 'sponsored noopener noreferrer';
       a.dataset.parcela = p;
       a.setAttribute('aria-label', 'Reklama: ' + r.oglasivac);
+      const url = (r.slika && r.slika.includes('res.cloudinary.com') && r.slika.includes('/upload/'))
+        ? r.slika.replace('/upload/', '/upload/w_600,c_limit,q_auto,f_auto/') : r.slika;
+      const bg = document.createElement('img');
+      bg.className = 'hero-reklama-bg';
+      bg.src = url;
+      bg.alt = '';
+      bg.setAttribute('aria-hidden', 'true');
       const img = document.createElement('img');
-      img.src = reklamaSlikaDim(r.slika, 480, p === '5' ? 960 : 480);
+      img.className = 'hero-reklama-img';
+      img.src = url;
       img.alt = r.oglasivac;
       const oz = document.createElement('span');
       oz.className = 'reklama-oznaka';
       oz.textContent = 'Reklama';
-      a.append(img, oz);
+      a.append(bg, img, oz);
       okvir.textContent = '';
       okvir.appendChild(a);
       okvir.classList.add('ima-ad');
