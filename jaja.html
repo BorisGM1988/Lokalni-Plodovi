@@ -71,7 +71,7 @@
           {
             "@type": "Question",
             "name": "Kako da pronađem proizvođača jaja u mom gradu?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Uz svaki proizvod je prikazana lokacija prodavca. Na stranici Mapa možete pogledati proizvođače u svom kraju." }
+            "acceptedAnswer": { "@type": "Answer", "text": "Upišite mesto u polje za pretragu iznad liste jaja ili pogledajte stranicu Mapa. Uz svaki proizvod je prikazana lokacija prodavca." }
           },
           {
             "@type": "Question",
@@ -518,6 +518,7 @@
         <option value="cena-asc">Cena: rastuće</option>
         <option value="cena-desc">Cena: opadajuće</option>
       </select>
+      <input id="grad-filter" type="search" placeholder="Grad ili mesto" aria-label="Pretraga po mestu" oninput="sortProducts()" style="padding:.5rem .9rem;border:1.5px solid #e0dccd;border-radius:50px;font-size:.85rem;font-family:'DM Sans',sans-serif;">
       <span id="count-label" aria-live="polite"></span>
     </div>
   </div>
@@ -533,7 +534,7 @@
 <section class="seo-info">
   <div class="seo-info-inner">
     <h2>Zašto kupovati domaća jaja direktno od farmera?</h2>
-    <p>Domaća jaja iz slobodnog uzgoja dolaze od kokošaka koje se slobodno kreću i hrane prirodnom hranom. Kupovinom direktno od proizvođača znate ko je jaja proizveo i odakle dolaze, a farmer dobija pravičnu cenu bez posrednika.</p>
+    <p>Domaća jaja iz slobodnog uzgoja dolaze od kokošaka koje se slobodno kreću i hrane prirodnom hranom. Kupovinom direktno od proizvođača znate ko je jaja proizveo i odakle dolaze, a farmer dobija pravičnu cenu bez posrednika.<span class="cene-raspon"></span></p>
     <p>Na LokalniPlodovi platformi možete pronaći lokalne proizvođače jaja u svom gradu ili opštini, pogledati cenu i dostupnu količinu i javiti se farmeru direktno, porukom ili telefonom.</p>
 
     <h3>Najčešća pitanja o domaćim jajima</h3>
@@ -544,11 +545,11 @@
       </details>
       <details>
         <summary>Koliko koštaju domaća jaja?</summary>
-        <p>Cenu određuje svaki proizvođač i ona je prikazana uz svaki proizvod na ovoj stranici. Možete ih sortirati od najjeftinijih ili od najnovijih.</p>
+        <p>Cenu određuje svaki proizvođač i ona je prikazana uz svaki proizvod na ovoj stranici. Možete ih sortirati od najjeftinijih ili od najnovijih.<span class="cene-raspon"></span></p>
       </details>
       <details>
         <summary>Kako da pronađem proizvođača jaja u mom gradu?</summary>
-        <p>Uz svaki proizvod je prikazana lokacija prodavca. Na stranici <a href="mapa.html">Mapa</a> možete pogledati proizvođače u svom kraju.</p>
+        <p>Upišite mesto u polje za pretragu iznad liste jaja ili pogledajte stranicu <a href="mapa.html">Mapa</a>. Uz svaki proizvod je prikazana lokacija prodavca.</p>
       </details>
       <details>
         <summary>Kako se čuvaju domaća jaja?</summary>
@@ -569,9 +570,6 @@
       <a class="seo-pill" href="med.html">Med i pčelinji proizvodi</a>
       <a class="seo-pill" href="domaca-radinost.html">Domaća radinost</a>
       <a class="seo-pill" href="zdravlje.html">Zdravlje i prirodni proizvodi</a>
-    </div>
-    <div class="seo-pills">
-      <span class="seo-pill">domaća jaja Srbija</span> <span class="seo-pill">jaja slobodan uzgoj</span> <span class="seo-pill">sveža jaja kupovina</span> <span class="seo-pill">jaja od kokošaka</span> <span class="seo-pill">domaća jaja cena</span> <span class="seo-pill">jaja direktno od farmera</span>
     </div>
   </div>
 </section>
@@ -648,6 +646,14 @@
   function sortProducts() {
     const val = document.getElementById('sort-select').value;
     let sorted = [...sviProizvodi];
+    const norm = s => String(s || '').toLowerCase().replace(/đ/g, 'dj').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const q = norm(document.getElementById('grad-filter').value.trim());
+    if (q) sorted = sorted.filter(p => norm(p.prodavacLokacija).includes(q));
+    if (q && !sorted.length) {
+      document.getElementById('count-label').textContent = '';
+      document.getElementById('proizvodi-container').innerHTML = '<div class="empty-state"><div class="empty-icon">📍</div><h3>Nema jaja u tom mestu</h3><p>Probajte drugo mesto ili obrišite pretragu.</p></div>';
+      return;
+    }
     if (val === 'cena-asc') sorted.sort((a,b) => parseFloat(a.cena||0) - parseFloat(b.cena||0));
     if (val === 'cena-desc') sorted.sort((a,b) => parseFloat(b.cena||0) - parseFloat(a.cena||0));
     if (val === 'novo') sorted.sort((a,b) => new Date(b.created_at||0) - new Date(a.created_at||0));
@@ -667,6 +673,11 @@
     const tip = localStorage.getItem('tip');
     let currentUserId = null;
     if (token) { try { currentUserId = JSON.parse(atob(token.split('.')[1])).userId; } catch(e) {} }
+    const cene = sviProizvodi.map(p => parseFloat(p.cena)).filter(c => c > 0);
+    if (cene.length) {
+      const t = ' Cene na ovoj stranici su trenutno od ' + Math.min(...cene).toLocaleString('sr-RS') + ' do ' + Math.max(...cene).toLocaleString('sr-RS') + ' RSD, zavisno od vrste jaja i pakovanja.';
+      document.querySelectorAll('.cene-raspon').forEach(e => { e.textContent = t; });
+    }
     const grid = document.createElement('div');
     grid.className = 'products-grid';
     proizvodi.forEach((p, i) => {
@@ -685,7 +696,7 @@
         </div>
         <div class="product-info">
           <h3 class="product-title">${esc(p.naziv)}</h3>
-          <div class="product-cena">${parseFloat(p.cena||0).toLocaleString('sr-RS')} RSD</div>
+          <div class="product-cena">${parseFloat(p.cena||0).toLocaleString('sr-RS')} RSD${p.jedinica ? ' / ' + esc(p.jedinica) : ''}</div>
           <div class="product-meta">
             <span>Dostupno: ${esc(p.kolicina || '—')} ${esc(p.jedinica || 'kom')}</span>
             ${p.prodavacIme ? `<span>Prodavac: ${esc(p.prodavacIme)}</span>` : ''}
