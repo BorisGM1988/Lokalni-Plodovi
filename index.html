@@ -512,6 +512,15 @@ html[data-tema="dan-drzavnosti"] { --tema-traka: #0a2a52; --tema-hero: linear-gr
 html[data-tema="osmi-mart"] { --tema-traka: linear-gradient(90deg,#8e24aa,#d81b60,#8e24aa); --tema-hero: linear-gradient(160deg, rgba(156,39,176,0.32), rgba(244,143,177,0.12) 70%); }
 html[data-tema="uskrs"] { --tema-traka: linear-gradient(90deg,#2e7d32,#7cb342,#2e7d32); --tema-hero: linear-gradient(160deg, rgba(255,193,7,0.3), rgba(124,179,66,0.12) 70%); }
 html[data-tema="prvi-maj"] { --tema-traka: linear-gradient(90deg,#1b5e20,#43a047,#1b5e20); --tema-hero: linear-gradient(160deg, rgba(255,235,59,0.22), rgba(15,47,20,0) 70%); }
+/* Dani žalosti: crna traka, pozadina u sivim tonovima, bez animacija */
+html[data-tema="dan-zalosti"] { --tema-traka: #111; --tema-hero: linear-gradient(160deg, rgba(0,0,0,0.4), rgba(0,0,0,0.2) 70%); }
+html[data-tema="dan-zalosti"] .hero {
+  background-image:
+    linear-gradient(160deg, rgba(15,15,15,0.6), rgba(15,15,15,0.4) 80%),
+    url('hero-zima.jpg');
+}
+html[data-tema="dan-zalosti"] .hero::before { -webkit-backdrop-filter: grayscale(1); backdrop-filter: grayscale(1); }
+html[data-tema="dan-zalosti"] .tema-pozdrav::after { display: none; }
 /* Nova godina i Dan državnosti: zimska pozadina (menja se samo slika, ostalo ostaje isto) */
 html[data-tema="nova-godina"] .hero,
 html[data-tema="dan-drzavnosti"] .hero {
@@ -610,6 +619,7 @@ html[data-tema="nova-godina"] header::after {
   var TEME_UGASENE = false;
   var BACKEND = 'https://lokalni-backend-production.up.railway.app';
   var TEME = {
+    'dan-zalosti':    { pozdrav: 'Dani žalosti u Srbiji (13–15. decembar). Naše misli su uz porodice stradalih u Bariču.' },
     'nova-godina':    { pozdrav: '🎄 Srećna Nova godina i Božić od vaših lokalnih proizvođača! 🎄', cest: ['❄','❅','❆'], broj: 26 },
     'dan-drzavnosti': { pozdrav: 'Srećan Dan državnosti Srbije!' },
     'osmi-mart':      { pozdrav: '🌷 Srećan 8. mart! Hvala svim ženama koje hrane Srbiju: domaćicama i proizvođačicama! 🌷', cest: ['🌷','🌸','🌼'], broj: 18 },
@@ -635,8 +645,14 @@ html[data-tema="nova-godina"] header::after {
     }
     return null;
   }
+  var ZALOST = ['2026-12-13', '2026-12-15'];   // dani žalosti (od, do) - automatski se uključuje i gasi
+  function uZalosti() {
+    var s = new Date(), d = s.getFullYear() + '-' + dd(s.getMonth() + 1) + '-' + dd(s.getDate());
+    return d >= ZALOST[0] && d <= ZALOST[1];
+  }
   function odluci(v) {
     if (TEME_UGASENE || v === 'iskljuceno') return null;
+    if (uZalosti()) return 'dan-zalosti';
     if (v && v !== 'auto' && TEME[v]) return v;
     return poDatumu();
   }
