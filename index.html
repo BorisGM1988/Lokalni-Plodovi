@@ -372,6 +372,9 @@
 
     /* ===== REKLAMNI KVADRATI ===== */
     .reklame-section { padding-top: 56px; }
+    .reklame-link { margin: -6px 0 14px; font-size: 0.9rem; }
+    .reklame-link a { color: var(--zelena); font-weight: 600; text-decoration: none; }
+    .reklame-link a:hover { text-decoration: underline; }
     .reklame-naslov { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #8a948c; margin-bottom: 14px; }
     .reklame-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
     .reklama-kvadrat { position: relative; display: block; aspect-ratio: 1 / 1; border-radius: 24px; overflow: hidden; background: #fff; border: 1px solid #e9e3d3; text-decoration: none; transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease); }
@@ -952,6 +955,7 @@ html[data-tema="nova-godina"] header::after {
 <section class="reklame-section" id="reklame-section" hidden>
   <div class="wrap">
     <div class="reklame-naslov">Reklamni prostor</div>
+    <p class="reklame-link"><a href="reklama-zakup.html">Zakupite mesto na početnoj ili na vrhu stranice &rarr;</a></p>
     <div class="reklame-grid" id="reklame-grid"></div>
   </div>
 </section>
@@ -1040,6 +1044,7 @@ html[data-tema="nova-godina"] header::after {
     <div class="footer-btns">
       <a href="uputstvo-za-prodavce.html" class="footer-btn">📖 Uputstvo za prodavce</a>
       <a href="kontakt.html" class="footer-btn">📞 Kontakt</a>
+      <a href="reklama-zakup.html" class="footer-btn">📢 Reklamirajte se</a>
       <a href="roadmap.html" class="footer-btn">🗺️ Roadmap</a>
       <a href="o-nama.html" class="footer-btn">👥 O nama</a>
     </div>
@@ -1240,13 +1245,13 @@ html[data-tema="nova-godina"] header::after {
           a.append(img, oz);
         } else {
           a.className = 'reklama-kvadrat reklama-prazno';
-          a.href = 'kontakt.html';
+          a.href = 'reklama-zakup.html?parcela=' + i;
           const ic = document.createElement('i');
           ic.className = 'fas fa-bullhorn';
           const t = document.createElement('strong');
           t.textContent = 'Vaša reklama ovde';
           const s = document.createElement('span');
-          s.textContent = 'Javite nam se';
+          s.textContent = 'Zakupite online';
           a.append(ic, t, s);
         }
         if (a.dataset.parcela) {
