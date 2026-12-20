@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="sr-RS">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Reklamni prostor na LokalniPlodovi: zakup online</title>
+  <meta name="description" content="Zakupite reklamni prostor na početnoj stranici LokalniPlodovi. Izaberite mesto, popunite formu i uplatite, reklama se postavlja čim potvrdimo uplatu."/>
+  <link rel="canonical" href="https://lokalniplodovi.rs/reklama-zakup.html"/>
+  <meta name="theme-color" content="#0f2f14"/>
+  <link rel="icon" type="image/x-icon" href="favicon.ico"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://lokalni-backend-production.up.railway.app" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="mobile.css">
+  <style>
+    :root {
+      --zelena: #2e7d32; --zelena-svetla: #4caf50; --zelena-tamna: #1b5e20;
+      --zlatna: #f5a623; --zlatna-svetla: #ffd166; --zemlja: #5d4037;
+      --krem: #faf7f0; --krem-tamna: #f0ece0; --tekst: #25302a; --siva: #6f7a72;
+      --ease: cubic-bezier(.2,.8,.2,1);
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior: smooth; }
+    body { font-family:'DM Sans',sans-serif; background:var(--krem); color:var(--tekst); min-height:100vh; display:flex; flex-direction:column; overflow-x:hidden; -webkit-font-smoothing:antialiased; }
+    a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible { outline:3px solid var(--zlatna); outline-offset:3px; }
+
+    header { position:sticky; top:0; z-index:1000; background:rgba(15,47,20,0.92); -webkit-backdrop-filter:saturate(1.4) blur(14px); backdrop-filter:saturate(1.4) blur(14px); border-bottom:1px solid rgba(255,255,255,0.06); }
+    nav.glavni { max-width:1240px; margin:0 auto; padding:0 28px; height:76px; display:flex; justify-content:space-between; align-items:center; }
+    .logo { display:flex; align-items:center; gap:12px; text-decoration:none; }
+    .logo-icon { width:40px; height:40px; background:linear-gradient(135deg,#4caf50,#1b5e20); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.2rem; box-shadow:0 2px 12px rgba(76,175,80,0.4); }
+    .logo-text { font-family:'Playfair Display',serif; font-size:1.5rem; font-weight:700; color:white; letter-spacing:-0.3px; }
+    .logo-text span { color:var(--zlatna-svetla); }
+    nav.glavni ul { display:flex; list-style:none; gap:4px; align-items:center; }
+    nav.glavni ul li a { color:rgba(255,255,255,0.88); text-decoration:none; font-size:0.9rem; font-weight:500; padding:0.55rem 0.95rem; border-radius:50px; transition:all 0.2s; }
+    nav.glavni ul li a:hover { background:rgba(255,255,255,0.14); color:white; }
+    .nav-cta a { background:var(--zlatna) !important; color:#1b1b1b !important; font-weight:700 !important; padding:0.55rem 1.2rem !important; margin-left:6px; }
+    .hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; background:none; border:none; }
+    .hamburger span { width:26px; height:2.5px; background:white; border-radius:3px; display:block; }
+
+    .hero { background:linear-gradient(160deg,#0f2f14,#1d5a27); color:#fff; text-align:center; padding:48px 1.5rem 90px; }
+    .hero h1 { font-family:'Playfair Display',serif; font-size:clamp(2rem,4.5vw,3rem); line-height:1.15; margin-bottom:.7rem; }
+    .hero p { color:#e3f0e4; max-width:620px; margin:0 auto; line-height:1.7; }
+
+    main { width:100%; max-width:860px; margin:-50px auto 0; padding:0 20px 4rem; flex:1; position:relative; z-index:2; }
+    .karta { background:#fff; border:1px solid #e9e3d3; border-radius:24px; box-shadow:0 2px 14px rgba(20,50,20,0.07); padding:1.6rem; margin-bottom:1.2rem; }
+    .karta h2 { font-family:'Playfair Display',serif; font-size:1.3rem; color:var(--zemlja); margin-bottom:.3rem; }
+    .korak { display:inline-flex; width:26px; height:26px; border-radius:50%; background:var(--zelena); color:#fff; font-size:.8rem; font-weight:700; align-items:center; justify-content:center; margin-right:8px; font-family:'DM Sans',sans-serif; }
+    .pomoc { color:var(--siva); font-size:.88rem; line-height:1.6; margin-bottom:1rem; }
+
+    .mesta { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:12px; }
+    .mesto { position:relative; display:block; border:2px solid #e9e3d3; border-radius:16px; padding:.9rem 1rem; cursor:pointer; background:var(--krem); transition:border-color .2s, background .2s; }
+    .mesto input { position:absolute; opacity:0; pointer-events:none; }
+    .mesto:has(input:checked) { border-color:var(--zelena); background:#eef7ee; }
+    .mesto:has(input:focus-visible) { outline:3px solid var(--zlatna); outline-offset:2px; }
+    .mesto.nedostupno { opacity:.55; cursor:not-allowed; }
+    .mesto b { display:block; font-size:.95rem; margin-bottom:.25rem; }
+    .mesto .cena { font-size:.85rem; color:var(--siva); }
+    .status { display:inline-block; font-size:.72rem; font-weight:700; padding:2px 9px; border-radius:999px; margin-bottom:.4rem; }
+    .status.slobodna { background:#d1fae5; color:#065f46; }
+    .status.rezervisana { background:#fef3c7; color:#92400e; }
+    .status.zauzeta { background:#fee2e2; color:#991b1b; }
+
+    .period { display:flex; gap:10px; flex-wrap:wrap; }
+    .period label { flex:1 1 200px; border:2px solid #e9e3d3; border-radius:16px; padding:.8rem 1rem; cursor:pointer; background:var(--krem); }
+    .period label:has(input:checked) { border-color:var(--zelena); background:#eef7ee; }
+    .period input { margin-right:8px; accent-color:var(--zelena); }
+    .period small { display:block; color:var(--siva); margin-top:2px; }
+
+    .polja { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .polje { display:flex; flex-direction:column; gap:6px; }
+    .polje.pun { grid-column:1 / -1; }
+    .polje label { font-size:.85rem; font-weight:600; color:var(--zemlja); }
+    .polje input[type=text], .polje input[type=email], .polje input[type=tel], .polje input[type=url], .polje textarea {
+      padding:.7rem .9rem; border:1.5px solid #e0dccd; border-radius:12px; font-size:.95rem; font-family:inherit; background:#fff; color:var(--tekst); width:100%;
+    }
+    .polje textarea { min-height:90px; resize:vertical; }
+    .polje input:focus, .polje textarea:focus { border-color:var(--zelena-svetla); outline:none; }
+    .polje small { color:var(--siva); font-size:.78rem; }
+    .slika-prev { max-width:180px; max-height:180px; border-radius:12px; border:1px solid #e9e3d3; display:none; margin-top:6px; }
+    .zamka { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+
+    .ukupno { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; background:#eef7ee; border-radius:16px; padding:1rem 1.2rem; margin:1.2rem 0; }
+    .ukupno strong { font-size:1.35rem; color:var(--zelena-tamna); }
+    .slazem { display:flex; gap:10px; align-items:flex-start; font-size:.88rem; line-height:1.5; margin-bottom:1rem; }
+    .slazem input { margin-top:3px; accent-color:var(--zelena); }
+    .slazem a { color:var(--zelena); }
+    .dugme { display:inline-flex; align-items:center; justify-content:center; gap:8px; background:var(--zelena); color:#fff; border:none; border-radius:50px; padding:.95rem 1.8rem; font-weight:700; font-size:1rem; cursor:pointer; font-family:inherit; transition:background .2s; width:100%; }
+    .dugme:hover:not(:disabled) { background:var(--zelena-tamna); }
+    .dugme:disabled { opacity:.6; cursor:not-allowed; }
+    .greska { background:#fee2e2; color:#991b1b; border-radius:12px; padding:.8rem 1rem; margin-bottom:1rem; font-size:.9rem; display:none; }
+    .obavestenje { background:#fef3c7; color:#92400e; border-radius:12px; padding:.9rem 1rem; margin-bottom:1rem; font-size:.92rem; line-height:1.6; display:none; }
+
+    .uspeh { display:none; }
+    .uspeh h2 { color:var(--zelena-tamna); }
+    .uplata { display:grid; gap:10px; margin:1rem 0; }
+    .uplata div { display:flex; justify-content:space-between; align-items:center; gap:10px; background:var(--krem); border:1px solid #e9e3d3; border-radius:12px; padding:.7rem 1rem; }
+    .uplata span { color:var(--siva); font-size:.82rem; }
+    .uplata b { font-size:1rem; word-break:break-all; text-align:right; }
+    .kopiraj { background:#fff; border:1.5px solid #cfc6ae; border-radius:50px; padding:.35rem .8rem; font-size:.78rem; font-weight:700; cursor:pointer; font-family:inherit; color:var(--zelena-tamna); white-space:nowrap; }
+    .kopiraj:hover { background:var(--zelena); color:#fff; border-color:var(--zelena); }
+
+    footer { background:#4a3128; color:#e9dccf; text-align:center; padding:2.5rem 1.5rem 2rem; }
+    footer a { color:#c8e6c9; text-decoration:none; }
+    footer a:hover { text-decoration:underline; }
+    .footer-logo { font-family:'Playfair Display',serif; font-size:1.5rem; color:#fff; margin-bottom:.5rem; }
+
+    @media (max-width:768px) {
+      nav.glavni { padding:0 16px; height:68px; }
+      .hamburger { display:flex; }
+      nav.glavni ul { display:none; position:absolute; top:100%; left:0; right:0; background:rgba(15,47,20,0.98); flex-direction:column; align-items:stretch; padding:1.2rem 1.5rem 1.8rem; gap:.4rem; z-index:999; border-bottom:1px solid rgba(255,255,255,0.1); }
+      nav.glavni ul.open { display:flex; }
+      nav.glavni ul li a { display:block; padding:.7rem 1rem; font-size:1rem; }
+      .nav-cta a { margin-left:0; text-align:center; }
+      .polja { grid-template-columns:1fr; }
+      .karta { padding:1.2rem; border-radius:20px; }
+    }
+    @media (prefers-reduced-motion:reduce) { *, *::before, *::after { transition:none !important; scroll-behavior:auto !important; } }
+  </style>
+</head>
+<body>
+
+<header>
+  <nav class="glavni" aria-label="Glavni meni">
+    <a href="index.html" class="logo">
+      <div class="logo-icon">🌿</div>
+      <span class="logo-text">Lokalni<span>Plodovi</span></span>
+    </a>
+    <button class="hamburger" onclick="toggleMenu()" aria-label="Meni"><span></span><span></span><span></span></button>
+    <ul id="nav-menu">
+      <li><a href="index.html">Početna</a></li>
+      <li><a href="Prodavci.html">Svi prodavci</a></li>
+      <li><a href="mapa.html">Mapa</a></li>
+      <li><a href="chat.html">Chat</a></li>
+      <li><a href="blog.html">Blog</a></li>
+      <li><a href="oglasnik.html">Oglasnik</a></li>
+      <li id="moj-profil-li" style="display:none;"><a href="moj-profil.html" id="moj-profil-link">Moj profil</a></li>
+      <li id="odjavi-se-li" style="display:none;"><a href="#" onclick="odjaviSe()">Odjavi se</a></li>
+      <li id="prijavi-se-li"><a href="login.html">Prijavi se</a></li>
+      <li id="postani-prodavac-li" class="nav-cta"><a href="registracija.html">Registruj se</a></li>
+    </ul>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>Reklamni prostor na LokalniPlodovi</h1>
+  <p>Predstavite se ljudima koji traže domaće proizvode. Izaberite mesto, popunite formu i uplatite. Reklama se postavlja čim potvrdimo uplatu.</p>
+</section>
+
+<main>
+  <div class="obavestenje" id="obavestenje"></div>
+
+  <form id="forma" novalidate>
+    <div class="karta">
+      <h2><span class="korak">1</span>Izaberite mesto</h2>
+      <p class="pomoc">Kvadrati se vide na početnoj stranici, a mesta na vrhu su prvo što posetilac vidi. Mesto ostaje rezervisano <span id="rez-dana">5</span> dana dok čekamo uplatu.</p>
+      <div class="mesta" id="mesta" role="radiogroup" aria-label="Mesto za reklamu"><p class="pomoc">Učitavam ponudu...</p></div>
+    </div>
+
+    <div class="karta">
+      <h2><span class="korak">2</span>Period zakupa</h2>
+      <div class="period" id="period">
+        <label><input type="radio" name="period" value="mesec" checked> 1 mesec <small id="cena-mesec"></small></label>
+        <label><input type="radio" name="period" value="godina"> 1 godina <small id="cena-godina"></small></label>
+      </div>
+    </div>
+
+    <div class="karta">
+      <h2><span class="korak">3</span>Podaci o reklami</h2>
+      <p class="pomoc">Ovo će se prikazati na sajtu (naziv, slika i link). Mejl i telefon vidimo samo mi.</p>
+      <div class="polja">
+        <div class="polje pun"><label for="f-oglasivac">Naziv firme ili ime oglašivača *</label><input type="text" id="f-oglasivac" maxlength="80" autocomplete="organization"></div>
+        <div class="polje"><label for="f-kontakt">Kontakt osoba *</label><input type="text" id="f-kontakt" maxlength="80" autocomplete="name"></div>
+        <div class="polje"><label for="f-email">Mejl *</label><input type="email" id="f-email" maxlength="120" autocomplete="email"></div>
+        <div class="polje"><label for="f-telefon">Telefon</label><input type="tel" id="f-telefon" maxlength="30" autocomplete="tel"></div>
+        <div class="polje"><label for="f-link">Link na koji vodi reklama *</label><input type="url" id="f-link" maxlength="500" placeholder="https://..."><small>Mora početi sa https://</small></div>
+        <div class="polje pun"><label for="f-opis">Kratak opis (nije obavezno)</label><textarea id="f-opis" maxlength="400"></textarea><small>Prikazuje se kad posetilac klikne na slovo "i" pored reklame. Najviše 400 karaktera.</small></div>
+        <div class="polje pun"><label for="f-slika">Slika reklame *</label><input type="file" id="f-slika" accept="image/jpeg,image/png,image/webp"><small>Najbolje kvadratna slika, najmanje 800 x 800 px. Sliku smanjujemo automatski.</small><img id="slika-prev" class="slika-prev" alt="Pregled slike"></div>
+        <div class="zamka" aria-hidden="true"><label>Ne popunjavajte<input type="text" id="f-website" tabindex="-1" autocomplete="off"></label></div>
+      </div>
+    </div>
+
+    <div class="karta">
+      <div class="ukupno"><span>Iznos za uplatu</span><strong id="iznos">Izaberite mesto</strong></div>
+      <label class="slazem"><input type="checkbox" id="f-slazem"> <span>Saglasan sam sa <a href="uslovi-koriscenja.html" target="_blank" rel="noopener">Uslovima korišćenja</a> i razumem da se reklama postavlja tek posle potvrde uplate.</span></label>
+      <div class="greska" id="greska" role="alert"></div>
+      <button type="submit" class="dugme" id="posalji"><i class="fas fa-paper-plane"></i> Pošalji zahtev</button>
+    </div>
+  </form>
+
+  <section class="karta uspeh" id="uspeh" aria-live="polite">
+    <h2>Zahtev je primljen ✓</h2>
+    <p class="pomoc" id="uspeh-opis"></p>
+    <div class="uplata">
+      <div><span>Iznos</span><b id="u-iznos"></b></div>
+      <div><span>Žiro račun</span><b id="u-racun"></b><button type="button" class="kopiraj" data-kopiraj="u-racun">Kopiraj</button></div>
+      <div><span>Primalac</span><b id="u-primalac"></b></div>
+      <div><span>Svrha uplate</span><b id="u-sifra"></b><button type="button" class="kopiraj" data-kopiraj="u-sifra">Kopiraj</button></div>
+    </div>
+    <p class="pomoc">Obavezno upišite šifru u svrhu uplate, tako znamo da je uplata za vaše mesto. Ista uputstva smo poslali i na vašu mejl adresu. Pitanja? <a href="kontakt.html" style="color:var(--zelena)">Kontakt</a></p>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-logo">LokalniPlodovi</div>
+  <p style="opacity:.85;margin-bottom:1rem;">Prirodno • Sezonski • Direktno sa imanja Srbije</p>
+  <p><a href="politika-privatnosti.html">Politika privatnosti</a> • <a href="uslovi-koriscenja.html">Uslovi korišćenja</a></p>
+</footer>
+
+<script>
+  const backendUrl = 'https://lokalni-backend-production.up.railway.app';
+  let ponuda = [];
+  let izabrana = null;
+  let slikaData = '';
+
+  const $ = id => document.getElementById(id);
+  const rsd = n => Number(n).toLocaleString('sr-RS') + ' RSD';
+  const STATUS = { slobodna: 'Slobodno', rezervisana: 'Rezervisano', zauzeta: 'Zauzeto' };
+
+  function prikaziGresku(t) { const g = $('greska'); g.textContent = t || ''; g.style.display = t ? 'block' : 'none'; if (t) g.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  function periodIzabran() { return document.querySelector('input[name="period"]:checked').value; }
+
+  function osveziIznos() {
+    const p = ponuda.find(x => x.parcela === izabrana);
+    $('cena-mesec').textContent = p ? rsd(p.cena.mesec) : '';
+    $('cena-godina').textContent = p ? rsd(p.cena.godina) + ' (dva meseca besplatno)' : '';
+    $('iznos').textContent = p ? rsd(p.cena[periodIzabran()]) : 'Izaberite mesto';
+  }
+
+  function nacrtajMesta() {
+    const wrap = $('mesta');
+    wrap.textContent = '';
+    ponuda.forEach(p => {
+      const label = document.createElement('label');
+      label.className = 'mesto' + (p.status !== 'slobodna' ? ' nedostupno' : '');
+      const inp = document.createElement('input');
+      inp.type = 'radio'; inp.name = 'mesto'; inp.value = p.parcela;
+      inp.disabled = p.status !== 'slobodna';
+      inp.checked = izabrana === p.parcela;
+      inp.addEventListener('change', () => { izabrana = p.parcela; osveziIznos(); });
+      const st = document.createElement('span');
+      st.className = 'status ' + p.status; st.textContent = STATUS[p.status] || p.status;
+      const b = document.createElement('b'); b.textContent = p.naziv;
+      const c = document.createElement('span'); c.className = 'cena';
+      c.textContent = rsd(p.cena.mesec) + ' mesečno';
+      label.append(inp, st, b, c);
+      wrap.appendChild(label);
+    });
+  }
+
+  async function ucitajPonudu() {
+    try {
+      const res = await fetch(backendUrl + '/reklame/ponuda');
+      if (!res.ok) throw new Error();
+      const d = await res.json();
+      ponuda = d.parcele || [];
+      $('rez-dana').textContent = d.rezervacijaDana || 5;
+      const trazena = parseInt(new URLSearchParams(location.search).get('parcela'));
+      const p = ponuda.find(x => x.parcela === trazena && x.status === 'slobodna');
+      if (p) izabrana = p.parcela;
+      nacrtajMesta(); osveziIznos();
+      if (!d.uplataPodesena) {
+        const o = $('obavestenje');
+        o.textContent = 'Online zakup trenutno nije dostupan. Javite nam se na lokalniplodovi@gmail.com i dogovorićemo se.';
+        o.style.display = 'block';
+        $('posalji').disabled = true;
+      }
+    } catch (e) {
+      $('mesta').textContent = '';
+      const o = $('obavestenje');
+      o.textContent = 'Ponuda trenutno nije dostupna. Pokušajte ponovo za nekoliko minuta ili nam pišite na lokalniplodovi@gmail.com.';
+      o.style.display = 'block';
+      $('posalji').disabled = true;
+    }
+  }
+
+  // smanjuje sliku na najviše 800 px i pazi da zahtev ne bude prevelik
+  function smanjiSliku(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width, h = img.height;
+          if (w > 800) { h = Math.round(h * 800 / w); w = 800; }
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          let q = 0.85, data = c.toDataURL('image/jpeg', q);
+          while (data.length > 700000 && q > 0.4) { q -= 0.1; data = c.toDataURL('image/jpeg', q); }
+          data.length > 780000 ? reject(new Error('velika')) : resolve(data);
+        };
+        img.onerror = reject;
+        img.src = e.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  $('f-slika').addEventListener('change', async ev => {
+    const file = ev.target.files[0];
+    slikaData = '';
+    $('slika-prev').style.display = 'none';
+    if (!file) return;
+    try {
+      slikaData = await smanjiSliku(file);
+      $('slika-prev').src = slikaData;
+      $('slika-prev').style.display = 'block';
+      prikaziGresku('');
+    } catch (e) { prikaziGresku('Slika se ne može obraditi. Probajte drugu sliku (JPG, PNG ili WebP).'); ev.target.value = ''; }
+  });
+  document.querySelectorAll('input[name="period"]').forEach(r => r.addEventListener('change', osveziIznos));
+
+  $('forma').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    prikaziGresku('');
+    const v = id => $(id).value.trim();
+    if (!izabrana) return prikaziGresku('Izaberite mesto za reklamu.');
+    if (v('f-oglasivac').length < 2) return prikaziGresku('Upišite naziv firme ili ime oglašivača.');
+    if (v('f-kontakt').length < 2) return prikaziGresku('Upišite ime kontakt osobe.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('f-email'))) return prikaziGresku('Mejl adresa nije ispravna.');
+    if (!/^https:\/\/\S+$/i.test(v('f-link'))) return prikaziGresku('Link mora početi sa https://');
+    if (!slikaData) return prikaziGresku('Priložite sliku reklame.');
+    if (!$('f-slazem').checked) return prikaziGresku('Potvrdite da ste saglasni sa uslovima.');
+
+    const dugme = $('posalji');
+    dugme.disabled = true;
+    dugme.textContent = 'Šaljem...';
+    try {
+      const res = await fetch(backendUrl + '/reklame/zahtev', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          parcela: izabrana, period: periodIzabran(), oglasivac: v('f-oglasivac'), kontakt: v('f-kontakt'),
+          email: v('f-email'), telefon: v('f-telefon'), link: v('f-link'), opis: v('f-opis'),
+          slikaBase64: slikaData, website: v('f-website')
+        })
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) { prikaziGresku(d.error || 'Došlo je do greške. Pokušajte ponovo.'); if (res.status === 409) ucitajPonudu(); return; }
+      if (!d.sifra) { prikaziGresku('Došlo je do greške. Pokušajte ponovo.'); return; }
+      $('uspeh-opis').textContent = d.parcelaNaziv + ', ' + d.periodTekst + '. Mesto je rezervisano do ' + d.rezervisanoDo + ' dok čekamo uplatu.';
+      $('u-iznos').textContent = rsd(d.iznos);
+      $('u-racun').textContent = d.racun;
+      $('u-primalac').textContent = d.primalac;
+      $('u-sifra').textContent = d.sifra;
+      $('forma').style.display = 'none';
+      $('uspeh').style.display = 'block';
+      $('uspeh').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (e) {
+      prikaziGresku('Nema veze sa serverom. Proverite internet i pokušajte ponovo.');
+    } finally {
+      dugme.disabled = false;
+      dugme.innerHTML = '<i class="fas fa-paper-plane"></i> Pošalji zahtev';
+    }
+  });
+
+  document.querySelectorAll('.kopiraj').forEach(b => b.addEventListener('click', () => {
+    const t = $(b.dataset.kopiraj).textContent;
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => { b.textContent = 'Kopirano'; setTimeout(() => { b.textContent = 'Kopiraj'; }, 1500); }).catch(() => {});
+  }));
+
+  function initNav() {
+    const token = localStorage.getItem('token'), tip = localStorage.getItem('tip'), ul = !!token;
+    $('moj-profil-li').style.display = ul ? 'list-item' : 'none';
+    $('odjavi-se-li').style.display = ul ? 'list-item' : 'none';
+    $('prijavi-se-li').style.display = ul ? 'none' : 'list-item';
+    $('postani-prodavac-li').style.display = ul ? 'none' : 'list-item';
+    const link = $('moj-profil-link');
+    if (link && token) link.href = (tip === 'kupac') ? 'kupac-profil.html' : 'moj-profil.html';
+  }
+  function odjaviSe() { localStorage.clear(); window.location.href = 'index.html'; }
+  function toggleMenu() { $('nav-menu').classList.toggle('open'); }
+
+  document.addEventListener('DOMContentLoaded', () => { initNav(); ucitajPonudu(); });
+</script>
+</body>
+</html>
