@@ -430,6 +430,15 @@
     .btn-cestitka:hover { opacity:.9; }
 
     /* ── REKLAME (parcele) ── */
+    .rkz-lista { display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:1rem; margin-bottom:1.5rem; }
+    .rkz-kartica { background:var(--card-bg); border-radius:var(--radius); box-shadow:var(--shadow); padding:1rem; display:flex; gap:.9rem; border-left:4px solid #f59e0b; }
+    .rkz-slika { width:96px; height:96px; flex:0 0 96px; border-radius:10px; object-fit:cover; background:var(--chip-bg); }
+    .rkz-info { display:flex; flex-direction:column; gap:.25rem; font-size:.82rem; color:var(--muted); min-width:0; flex:1; }
+    .rkz-info b { color:var(--text); font-size:.95rem; }
+    .rkz-info a { color:var(--green-700); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .rkz-akcije { display:flex; gap:.5rem; margin-top:.5rem; flex-wrap:wrap; }
+    .rkz-upozorenje { background:#fef3c7; color:#92400e; border-radius:10px; padding:.7rem 1rem; margin-bottom:1rem; font-size:.85rem; }
+    .rkz-sifra { font-family:monospace; background:var(--chip-bg); padding:1px 7px; border-radius:6px; color:var(--text); }
     .rk-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:1rem; }
     .rk-kartica { background:var(--card-bg); border-radius:var(--radius); box-shadow:var(--shadow); padding:1rem; display:flex; flex-direction:column; gap:.7rem; }
     .rk-gore { display:flex; justify-content:space-between; align-items:center; }
@@ -787,6 +796,7 @@
       <div class="toolbar-left"><span class="stat-note" style="margin:0">Reklamni kvadrati na početnoj stranici. Kliknite na parcelu da upišete oglašivača, sliku i link.</span></div>
       <div class="toolbar-right"><button class="btn btn-primary btn-sm" onclick="ucitajReklame()"><i class="fas fa-sync-alt"></i> Osveži</button></div>
     </div>
+    <div id="reklame-zahtevi"></div>
     <div class="rk-grid" id="reklame-parcele"></div>
   </div>
   <!-- TEMA POČETNE STRANE -->
@@ -2404,7 +2414,95 @@ async function ucitajReklame() {
     if (!res.ok) throw new Error(d.error || 'Greška');
     reklameParcele = d.parcele || [];
     renderReklame();
+    ucitajZahteveReklama();
   } catch (er) { wrap.innerHTML = `<p style="color:red;padding:2rem">${escH(er.message)}</p>`; }
+}
+
+// ── Zahtevi za zakup (forma na sajtu: zakupac popuni, uplati; ovde potvrđujete uplatu) ──
+let reklameZahtevi = [];
+
+async function ucitajZahteveReklama() {
+  const box = document.getElementById('reklame-zahtevi');
+  if (!box) return;
+  try {
+    const res = await fetch(`${backendUrl}/admin/reklame-zahtevi`, { headers:{ 'x-admin-password':adminLozinka } });
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.error || 'Greška');
+    reklameZahtevi = d.zahtevi || [];
+    renderZahteveReklama(d.uplataPodesena);
+  } catch (er) { box.innerHTML = `<p style="color:red;padding:1rem 0">${escH(er.message)}</p>`; }
+}
+
+function fmtDatumVremeReklame(s) {
+  const d = new Date(s);
+  return d.toLocaleDateString('sr-RS') + ' ' + d.toLocaleTimeString('sr-RS', { hour:'2-digit', minute:'2-digit' });
+}
+
+function renderZahteveReklama(uplataPodesena) {
+  const box = document.getElementById('reklame-zahtevi');
+  const cekaju = reklameZahtevi.filter(z => z.status === 'ceka');
+  const obradjeni = reklameZahtevi.filter(z => z.status !== 'ceka');
+  let h = '';
+  if (!uplataPodesena) h += '<div class="rkz-upozorenje">Žiro račun i primalac još nisu upisani u server.js (REKLAME_UPLATA ili Railway Variables REKLAME_RACUN i REKLAME_PRIMALAC). Dok se ne upišu, forma za zakup ne prima zahteve.</div>';
+  h += `<h4 class="rk-grupa">Zahtevi za zakup koji čekaju uplatu (${cekaju.length})</h4>`;
+  if (!cekaju.length) {
+    h += '<p class="stat-note" style="margin:0 0 1.5rem">Nema zahteva na čekanju. Kad neko popuni formu na stranici reklama-zakup.html, stići će mejl, push i ovde se pojavi kartica.</p>';
+  } else {
+    h += '<div class="rkz-lista">' + cekaju.map(z => {
+      const id = Number(z.id);
+      const rez = z.rezervisano ? '' : ' <span class="badge badge-red">rezervacija istekla</span>';
+      return `<div class="rkz-kartica">
+        ${z.slika_data ? `<img class="rkz-slika" src="${escH(z.slika_data)}" alt="">` : '<div class="rkz-slika"></div>'}
+        <div class="rkz-info">
+          <b>${escH(z.oglasivac)}</b>
+          <span>${escH(z.parcelaNaziv)} · ${z.period === 'godina' ? '1 godina' : '1 mesec'} · <b>${Number(z.iznos)} RSD</b></span>
+          <span>Šifra uplate: <span class="rkz-sifra">${escH(z.sifra || '')}</span></span>
+          <span>${escH(z.kontakt)} · ${escH(z.email)}${z.telefon ? ' · ' + escH(z.telefon) : ''}</span>
+          <a href="${escH(z.link)}" target="_blank" rel="noopener">${escH(z.link)}</a>
+          ${z.opis ? `<span>Opis: ${escH(z.opis)}</span>` : ''}
+          <span>Poslato: ${fmtDatumVremeReklame(z.created_at)}${rez}</span>
+          <div class="rkz-akcije">
+            <button class="btn btn-primary btn-sm" onclick="potvrdiZahtevReklame(${id})"><i class="fas fa-check"></i> Potvrdi uplatu</button>
+            <button class="btn btn-danger btn-sm" onclick="odbijZahtevReklame(${id})"><i class="fas fa-times"></i> Odbij</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('') + '</div>';
+  }
+  if (obradjeni.length) {
+    h += '<h4 class="rk-grupa">Obrađeni zahtevi (poslednjih 30 dana)</h4><p class="stat-note" style="margin:0 0 1.5rem">' +
+      obradjeni.map(z => {
+        const b = z.status === 'placeno' ? '<span class="badge badge-green">plaćeno</span>' : z.status === 'odbijeno' ? '<span class="badge badge-red">odbijeno</span>' : '<span class="badge badge-yellow">u obradi</span>';
+        return `${b} ${escH(z.oglasivac)} · ${escH(z.parcelaNaziv)} · ${Number(z.iznos)} RSD · <span class="rkz-sifra">${escH(z.sifra || '')}</span>`;
+      }).join('<br>') + '</p>';
+  }
+  box.innerHTML = h;
+}
+
+function potvrdiZahtevReklame(id) {
+  const z = reklameZahtevi.find(x => Number(x.id) === id);
+  if (!z) return;
+  confirm2('Potvrda uplate', `Da li je ${z.iznos} RSD stiglo na račun sa šifrom ${z.sifra}? Reklama "${z.oglasivac}" će odmah biti aktivna na sajtu.`, async () => {
+    try {
+      const res = await fetch(`${backendUrl}/admin/reklame-zahtevi/${id}/potvrdi`, { method:'POST', headers:{ 'x-admin-password':adminLozinka } });
+      const d = await res.json();
+      if (res.ok) { toast(d.message); } else { toast(d.error || 'Greška', 'error'); }
+      ucitajReklame();
+    } catch (er) { toast('Greška pri potvrdi', 'error'); }
+  }, '✅');
+}
+
+function odbijZahtevReklame(id) {
+  const z = reklameZahtevi.find(x => Number(x.id) === id);
+  if (!z) return;
+  confirm2('Odbij zahtev', `Zahtev "${z.oglasivac}" (${z.sifra}) će biti odbijen, a mesto ponovo slobodno.`, async () => {
+    try {
+      const res = await fetch(`${backendUrl}/admin/reklame-zahtevi/${id}/odbij`, { method:'POST', headers:{ 'x-admin-password':adminLozinka } });
+      const d = await res.json();
+      if (res.ok) { toast(d.message); } else { toast(d.error || 'Greška', 'error'); }
+      ucitajReklame();
+    } catch (er) { toast('Greška pri odbijanju', 'error'); }
+  });
 }
 
 function nazivParcele(n) {
